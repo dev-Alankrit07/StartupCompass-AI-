@@ -1,237 +1,345 @@
 # StartupCompass AI — From Idea to Evidence
 
-StartupCompass AI is a student-focused Flask application for turning an early startup idea into a structured set of assumptions, research tasks, and next steps.
+**Turn startup ideas into structured assumptions, research tasks, and actionable next steps.**
+
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Open%20Application-success)](https://startupcompass-ai-1.onrender.com)
+
+StartupCompass AI is a Flask-based startup planning and validation platform designed to help students, aspiring entrepreneurs, and first-time founders evaluate early-stage startup ideas and organize their validation journey.
+
+## 🌐 Live Demo
+
+**Try StartupCompass AI:** https://startupcompass-ai-1.onrender.com/
+
+- **Deployment:** Render
+- **Backend:** Flask
+- **Database:** PostgreSQL
+- **Database Health Check:** Verified (`/healthz` returns `{"status":"ok"}`)
+- **Repository:** https://github.com/dev-Alankrit07/StartupCompass-AI-
 
 > Assessments, market sizes, and financial projections are learning aids based on submitted information. They are not independently verified research, professional advice, or predictions of business success.
 
-## Overview
+---
 
-First-time founders often have an idea but lack a practical way to write down the customer problem, identify assumptions, and decide what evidence to collect next. StartupCompass brings idea assessment, validation planning, competitor notes, market assumptions, financial scenarios, mentor conversations, and report exports into a single workspace.
+## 📌 Overview
 
-The app is a prototype/portfolio project. No customer demand, business outcome, or public production deployment is claimed by this repository.
+First-time founders often have an idea but lack a practical way to identify their target customers, understand competitors, organize assumptions, and decide what evidence to collect next.
 
-## Problem statement
+StartupCompass AI brings idea assessment, customer validation, competitor research, market assumptions, financial planning, mentor conversations, and report exports into a single workspace.
 
-Early-stage founders may invest time or money in a solution before establishing who has the problem, how they currently address it, and what evidence could reduce uncertainty. Planning tools can also be fragmented across documents and spreadsheets.
+The project is designed to encourage evidence-based startup planning rather than relying entirely on assumptions.
 
-## Proposed solution
+## 🎯 Problem Statement
 
-StartupCompass provides a guided workflow that keeps an idea and its related planning records together. Its local assessment logic highlights the completeness of submitted details and suggests questions or experiments; it does not validate the idea automatically.
+Early-stage founders may invest time or money in a solution before establishing who has the problem, how customers currently address it, and what evidence could reduce uncertainty.
 
-## Target audience
+Existing planning tools are often fragmented across documents and spreadsheets, making it difficult to organize startup research and track validation progress.
 
-- Students exploring a startup concept
+## 💡 Proposed Solution
+
+StartupCompass AI provides a guided workflow that keeps startup ideas and their related planning records together.
+
+Its assessment logic highlights missing information, evidence gaps, and recommended next steps. Founders can organize assumptions, plan experiments, record findings, research competitors, estimate market size, and prepare financial scenarios.
+
+## 👥 Target Audience
+
+- Students exploring startup concepts
 - First-time founders organizing assumptions and next steps
-- Educators or ideathon teams demonstrating evidence-oriented planning
+- Aspiring entrepreneurs validating business ideas
+- Educators and ideathon teams demonstrating evidence-oriented planning
 
-## Implemented features
+## ✨ Implemented Features
 
-These features are present in the current source and covered by automated tests to varying degrees:
+- **User Authentication:** Registration, login, logout, account updates, password changes, and account deletion.
+- **Startup Idea Assessment:** Rule-based assessment of submitted startup ideas, evidence gaps, and recommendations.
+- **Customer Validation Studio:** Create interview questions, surveys, and experiments from saved startup ideas.
+- **Evidence-to-Action Loop:** Track hypotheses, prioritize risks, connect experiments to assumptions, and record actual findings.
+- **Competitor Intelligence:** Save competitor details, research notes, and compare selected competitors.
+- **Market Research:** Create customer personas, record market assumptions, and calculate TAM, SAM, and SOM using entered information.
+- **Business Model and Financial Planner:** Organize business models, pricing assumptions, expenses, projections, and break-even estimates.
+- **AI Startup Mentor:** Optional OpenAI-powered mentor conversations through the OpenAI Responses API. Local rule-based guidance is available as a fallback.
+- **Reports and Export Center:** Generate, preview, and download reports in HTML and PDF formats.
+- **Dashboard:** Centralized workspace for startup ideas and planning modules.
+- **Health Endpoint:** `/healthz` checks database connectivity.
 
-- **Accounts:** registration, login, POST logout, account name update, password change, and confirmed account deletion. Passwords use Werkzeug hashing; CSRF protection and ownership checks are implemented.
-- **Idea assessment:** create a startup idea and receive a rule-based assessment with evidence gaps and recommendations. It does not predict success or use an LLM.
-- **Customer Validation Studio:** create interview questions, surveys, and experiments from a saved idea; track validation activities and findings. Survey response collection is not implemented.
-- **Evidence-to-Action Loop:** track explicit hypotheses by category, importance, status, and evidence notes; link editable experiments to assumptions; record participants, observations, feedback, planned/actual expenses, dates, and an owner-selected conclusion. Evidence updates the linked assumption only when a user records a conclusion. Rule-based next actions use the saved status and results; they do not certify demand.
-- **Competitor Intelligence:** save competitors and source notes, compare selected entries, and view rule-based differentiation suggestions. This is founder-entered research, not live web research.
-- **Market Research:** save personas, assumptions, and research notes; calculate TAM/SAM/SOM from entered assumptions using bottom-up or top-down formulas. The app does not fetch market statistics.
-- **Business Model & Financial Planner:** save business-model fields, price assumptions, expenses, projections, and break-even estimates. Outputs are assumption-based estimates, not accounting advice.
-- **AI Startup Mentor:** supports an OpenAI provider through the Responses API when configured; otherwise the interface can use explicitly labeled local rule-based guidance. The key and provider configuration are not included in this repository.
-- **Reports & Export Center:** generate live reports from saved records, preview/download HTML and PDF, with ownership checks and no stored report snapshots.
-- **Dashboard and responsive pages:** show a user's ideas and provide navigation to implemented modules.
-- **Health endpoint:** `/healthz` returns a minimal database-backed status response.
+### Important Feature Notes
 
-Routes for changing or deleting a startup idea itself are not currently implemented. Account deletion is implemented and removes owned records through configured ORM relationships.
+- Startup idea assessment uses deterministic, rule-based logic. It does not use an LLM or predict business success.
+- Competitor research is entered by users; automated live web research is not implemented.
+- Market estimates depend on user-provided assumptions.
+- AI Mentor responses require valid OpenAI credentials and configuration. Gemini API integration is not currently implemented.
+- Survey response collection is not implemented.
+- Startup idea edit and delete routes are not currently implemented.
 
-## Technology stack
+## 🛠️ Technology Stack
 
-- Python 3.11
-- Flask, Flask-SQLAlchemy, SQLAlchemy
-- Flask-Login and Flask-WTF CSRF protection
-- SQLite for local development; PostgreSQL is required when `APP_ENV=production`
-- Jinja templates, separate CSS and vanilla JavaScript files
-- ReportLab for PDF exports
-- OpenAI Python client for optional configured mentor responses
-- Gunicorn for Linux production service execution
-- psycopg 3 PostgreSQL driver
+| Technology | Purpose |
+|---|---|
+| Python 3.11 | Backend programming |
+| Flask | Web application framework |
+| Flask-SQLAlchemy | Database integration |
+| SQLAlchemy | ORM |
+| Flask-Login | User authentication |
+| Flask-WTF | CSRF protection |
+| PostgreSQL | Production database |
+| SQLite | Local development database |
+| HTML, CSS, JavaScript | Frontend |
+| Jinja | Template rendering |
+| ReportLab | PDF generation |
+| OpenAI Python SDK | Optional AI Mentor integration |
+| Gunicorn | Production WSGI server |
+| psycopg 3 | PostgreSQL driver |
+| Render | Application hosting |
 
-## System architecture
+## 🏗️ System Architecture
 
 ```text
 Browser
-  | HTTP forms / pages / report downloads
-  v
-Flask application (app.py)
-  |-- authentication, CSRF, route authorization
-  |-- assessment.py / validation_studio.py
-  |-- evidence_loop.py (transparent guidance and progress metrics)
-  |-- competitor_intelligence.py / market_research.py
-  |-- financial_planner.py / mentor.py
-  |-- report_builder.py -> report_pdf.py
-  |
-  +--> SQLAlchemy ORM --> SQLite (local development)
-  |                   `-> PostgreSQL (production DATABASE_URL)
-  |
-  `--> Optional OpenAI Responses API (only when configured)
+   |
+   | HTTP requests
+   v
+Flask Application (app.py)
+   |
+   |-- Authentication and authorization
+   |-- Startup idea assessment
+   |-- Customer validation
+   |-- Evidence-to-Action Loop
+   |-- Competitor intelligence
+   |-- Market research
+   |-- Financial planner
+   |-- AI Startup Mentor
+   |-- Reports and PDF exports
+   |
+   v
+SQLAlchemy ORM
+   |
+   |-- SQLite (local development)
+   |
+   |-- PostgreSQL (production)
+   |
+   v
+Optional OpenAI Responses API
 ```
 
-The browser receives rendered HTML and static CSS/JavaScript. Associated records are linked to a startup idea; private idea routes query through the authenticated owner's records. Mentor context is built from the selected authorized idea and its related records.
+The application uses rendered HTML pages with separate CSS and JavaScript files. User-owned records are protected through authentication and ownership checks.
 
-## Application workflow
+## 🔄 Application Workflow
 
 1. Register and sign in.
-2. Submit an idea with a problem, proposed solution, and target customer.
-3. Review the local assessment and its missing evidence.
-4. Add hypotheses to the Evidence-to-Action Loop, prioritize risks, and link a small experiment to each tested assumption.
-5. Record actual outcomes only after a test is run; the selected supported/rejected/inconclusive conclusion updates that linked assumption.
-6. Use customer validation, competitor, market, and financial modules to add related information. Suggestions and market/financial values remain labeled as user-entered or estimated.
-7. Optionally ask the mentor for guidance. Provider-backed answers require provider configuration; local fallback is labeled as not AI-generated.
-8. Preview or export a report from saved data, including the evidence-loop report or dossier.
+2. Submit a startup idea with its problem, proposed solution, and target customer.
+3. Review the startup assessment and identify missing evidence.
+4. Create hypotheses and prioritize important assumptions.
+5. Design experiments to test selected assumptions.
+6. Record actual observations, feedback, and outcomes.
+7. Use customer validation, competitor research, market research, and financial planning modules.
+8. Optionally use the AI Startup Mentor for guidance.
+9. Generate and export startup reports.
 
-## Database design
+## 🗄️ Database Design
 
-SQLAlchemy models currently defined in `app.py`:
+The application uses SQLAlchemy models for:
 
 | Model | Purpose |
 |---|---|
-| `User` | Account identity, password hash, session token, and owned ideas/conversations |
-| `StartupIdea` | User-owned idea description, problem, target customer, solution, and assessment inputs |
-| `ValidationPlan` | Saved generated interview, survey, and experiment content for an idea |
-| `ValidationActivity` | Interview/experiment status, observations, and outcome linked to a validation plan |
-| `IdeaAssumption` | User-owned hypothesis, risk importance, current status, and evidence notes |
-| `ValidationExperiment` | Test linked to an assumption, with method, hypothesis, steps, budget, dates, and status |
-| `ExperimentEvidence` | Actual recorded actions, participants, observations, feedback, expenses, source, and user-selected conclusion |
-| `Competitor` | Competitor details and founder-entered attributes linked to an idea |
-| `CompetitorResearch` | Research source URLs and notes linked to an idea |
-| `MarketResearchAnalysis` | Market notes, entered sizing assumptions, and currency settings |
-| `MarketPersona` | Persona fields and supporting evidence |
-| `MarketAssumption` | Assumption, confidence, evidence, and next action |
-| `FinancialPlan` | Business model, pricing assumptions, projection inputs, and currency |
-| `FinancialExpense` | Expense amount, frequency, category, and notes |
-| `MentorConversation` | User-owned conversation, optionally associated with an idea |
-| `MentorMessage` | User and assistant messages within a conversation |
+| User | Account information and authentication |
+| StartupIdea | Startup idea details and assessment inputs |
+| ValidationPlan | Interview, survey, and experiment plans |
+| ValidationActivity | Validation progress and observations |
+| IdeaAssumption | Hypotheses, importance, and status |
+| ValidationExperiment | Experiment details and budgets |
+| ExperimentEvidence | Recorded findings and conclusions |
+| Competitor | Competitor information |
+| CompetitorResearch | Research sources and notes |
+| MarketResearchAnalysis | Market assumptions and sizing |
+| MarketPersona | Target customer personas |
+| MarketAssumption | Market assumptions and supporting evidence |
+| FinancialPlan | Business model and financial projections |
+| FinancialExpense | Business expenses |
+| MentorConversation | Mentor conversations |
+| MentorMessage | Individual conversation messages |
 
-Idea-owned child tables are related through `idea_id` or another child record. The Evidence-to-Action models are new tables created by the existing `db.create_all()` initialization and do not replace or rewrite existing tables or records. The app also uses repeatable additive migrations for selected historical columns; this is not a general migration framework such as Alembic.
+## 🚀 Local Installation and Setup
 
-## Windows installation and local setup
+### Requirements
 
-From the project directory in Windows CMD:
+- Python 3.11
+- Git
+- VS Code or another code editor
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/dev-Alankrit07/StartupCompass-AI-.git
+cd StartupCompass-AI-
+```
+
+### 2. Create a virtual environment
+
+```bash
+py -3.11 -m venv venv
+```
+
+### 3. Activate the environment
+
+Windows CMD:
 
 ```cmd
-py -3.11 -m venv venv
 venv\Scripts\activate.bat
+```
+
+### 4. Install dependencies
+
+```bash
 python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
+pip install -r requirements.txt
+```
+
+### 5. Configure environment variables
+
+Copy the example environment file:
+
+```cmd
 copy .env.example .env
 ```
 
-If `venv` already exists, do not recreate it; activate it and install the current requirements:
+Generate a secure secret key:
 
-```cmd
-venv\Scripts\activate.bat
-python -m pip install -r requirements.txt
-```
-
-Open `.env` and keep `APP_ENV=development`. Generate a local secret using:
-
-```cmd
+```bash
 python -c "import secrets; print(secrets.token_urlsafe(48))"
 ```
 
-Put the generated value in `FLASK_SECRET_KEY` in `.env`. Never commit `.env` or share its values. Leave `DATABASE_URL` empty to use `startupcompass.db` in the project directory.
+Add the generated value to `FLASK_SECRET_KEY` in `.env`.
 
-The first account registration on a database with unowned legacy records requires an explicit `LEGACY_OWNER_EMAIL` configuration. See the account migration instructions in the project history before claiming existing records.
+For local development, use:
 
-If the database contains legacy ideas or conversations without owners, set `LEGACY_OWNER_EMAIL` to the intended initial owner's email in `.env` and register using that same email. Other accounts cannot claim these records. Leave it blank when no legacy records need an owner.
+```env
+APP_ENV=development
+```
 
-## Run the application
+Leave `DATABASE_URL` empty to use the local SQLite database.
 
-```cmd
-venv\Scripts\activate.bat
+Never commit `.env` or expose API keys and database credentials.
+
+### 6. Run the application
+
+```bash
 python app.py
 ```
 
-Open `http://127.0.0.1:5000/`. Flask's built-in server is for local development only; do not use it as the public production server.
+Open:
 
-## Run tests
+http://127.0.0.1:5000/
 
-The test runner creates a temporary SQLite database and disposes of it after the run; it does not use the project's `startupcompass.db`.
+The Flask development server is intended for local development, not production hosting.
 
-```cmd
-venv\Scripts\activate.bat
+## 🧪 Run Tests
+
+Activate the virtual environment and execute:
+
+```bash
 python run_tests.py
 ```
 
-The suite uses Python `unittest` and the Flask test client. It covers assessment, validation, competitor logic, financial and market calculations, mentor behavior, report exports, authentication, CSRF, ownership, deployment configuration, and selected UI behaviors. It is not exhaustive end-to-end browser testing.
+The test suite uses Python `unittest` and Flask's test client.
 
-## Screenshots
+It covers assessment, validation, competitor logic, financial and market calculations, mentor behavior, reports, authentication, CSRF, ownership, deployment configuration, and selected UI behaviors.
 
-No screenshots are committed yet. Capture genuine screenshots from the current application, remove personal data, and save approved images under `docs/screenshots/`. Then add relative Markdown image links here, for example:
+Automated tests are not a substitute for complete end-to-end browser testing.
 
-```markdown
-![StartupCompass dashboard](docs/screenshots/dashboard.png)
+## ☁️ Production Deployment
+
+StartupCompass AI is deployed on **Render**.
+
+**Live Application:** https://startupcompass-ai-1.onrender.com/
+
+### Production Configuration
+
+The Render Web Service uses:
+
+**Build Command**
+
+```bash
+pip install -r requirements.txt
 ```
 
-Do not use fabricated dashboard metrics or include real emails, passwords, API keys, private ideas, or report content belonging to another user.
+**Start Command**
 
-See [the portfolio and ideathon kit](docs/PORTFOLIO_AND_IDEATHON_KIT.md) for a screenshot checklist, project report draft, pitch outline, demo script, resume copy, and interview preparation.
+```bash
+gunicorn --workers 1 --threads 4 --timeout 120 --bind 0.0.0.0:$PORT app:app
+```
 
-## Deployment status and instructions
+### Required Environment Variables
 
-**Deployment status:** no Git repository/remote or verified public URL is configured in the inspected workspace. Do not treat `render.yaml` as proof of a successful deployment.
+| Variable | Purpose |
+|---|---|
+| `APP_ENV` | Production environment |
+| `FLASK_SECRET_KEY` | Secure Flask application secret |
+| `DATABASE_URL` | PostgreSQL connection URL |
+| `LOG_LEVEL` | Application logging level |
+| `AI_PROVIDER` | AI provider configuration |
+| `AI_MODEL` | Configured OpenAI model |
+| `OPENAI_API_KEY` | Optional OpenAI API key for Mentor responses |
 
-The included Render Blueprint targets a Linux Python web service and starts Gunicorn. Production requires:
+Use the PostgreSQL **Internal Database URL** when the web service and database are hosted within the same Render region.
 
-- `APP_ENV=production`
-- A unique `FLASK_SECRET_KEY` with at least 32 characters
-- A persistent PostgreSQL `DATABASE_URL`
-- A trusted public hostname, supplied through Render's `RENDER_EXTERNAL_HOSTNAME` or `TRUSTED_HOSTS`
+Do not commit production secrets to GitHub.
 
-The application deliberately rejects SQLite in production because a typical free Render web service has an ephemeral filesystem. Use a managed PostgreSQL service. Render's official docs currently document free web services as sleeping after 15 minutes idle and having ephemeral filesystems; its free Postgres currently expires after 30 days. Neon currently documents a permanent Free plan with usage/storage limits and no scheduled backups. Provider tiers change: confirm current terms before selecting plans. For user data that matters, use paid managed compute/storage with an explicit backup and restore plan.
+### Deployment Verification
 
-To deploy, create a managed PostgreSQL database, connect this project to a GitHub repository, create/sync the Render Blueprint, and enter the database URL in Render's secret environment settings. Set optional `OPENAI_API_KEY` there only if enabling provider-backed mentor replies. Never put real secrets in `render.yaml`.
+The application has successfully deployed on Render.
 
-If local data must be transferred, make a verified SQLite backup first and use `migrate_sqlite_to_postgres.py` only with an empty destination database. The script has not been tested against a live hosted PostgreSQL instance in this workspace. Do not run it against a database containing production data.
+The database health endpoint:
 
-## Security considerations
+https://startupcompass-ai-1.onrender.com/healthz
 
-- Passwords are stored as Werkzeug password hashes, not plaintext.
-- Flask-WTF CSRF protection applies to state-changing forms/requests.
-- Private routes require authentication; idea ownership is checked before displaying or exporting data.
-- Session cookies are HTTP-only and SameSite=Lax; production configuration enables Secure cookies and trusted-host validation.
-- Production requires a long secret and PostgreSQL and applies proxy handling for Render.
-- Private pages and report exports use no-store cache headers. Generated reports are returned from memory and are not saved as files.
-- Request size limits, authentication rate limits, input validation, and output escaping are implemented in the app.
-- Optional LLM requests send context for the selected authorized idea. External provider processing has its own privacy implications; avoid sending sensitive personal data.
-- The in-process rate limiter is not shared across multiple workers/instances. Use a centralized rate-limit service before scaling.
-- This project has not received a formal penetration test or independent security audit.
+Verified response:
 
-## Current limitations
+```json
+{
+  "status": "ok"
+}
+```
 
-- No verified public deployment, domain, uptime, backup restore, or live database connection.
-- No idea edit/delete routes, survey response capture, automated web research, or frozen report history.
-- Evidence-loop status labels are user-entered conclusions, not an independent appraisal of study quality. Sample size, selection bias, and self-reported feedback still require human interpretation.
+This confirms that the deployed application can communicate with its PostgreSQL database.
+
+## 🔐 Security Considerations
+
+- Passwords are stored using Werkzeug password hashing.
+- CSRF protection is enabled for state-changing requests.
+- Private routes require authentication.
+- Ownership checks protect user-specific records.
+- Production uses a secure Flask secret key and PostgreSQL.
+- Sensitive environment variables are not included in the repository.
+- Private pages and report exports use no-store cache headers.
+- The project has not received a formal independent security audit or penetration test.
+
+## ⚠️ Current Limitations
+
+- Startup idea assessment uses rule-based logic, not machine learning.
+- Competitor intelligence does not automatically crawl or verify competitor websites.
 - Market estimates and financial forecasts depend on user-entered assumptions.
-- The assessment is local deterministic rules, not machine learning or AI.
-- Competitor intelligence stores manually entered records and sources; it does not crawl or verify competitor websites.
-- Optional OpenAI operation depends on valid credentials, provider availability, and provider policy; it has not been tested against a production key here.
-- Rate-limit state is process-local. No email verification, password reset, or multi-factor authentication is implemented.
-- Automated tests are not a substitute for accessibility, responsive-device, real-provider, and production deployment checks.
+- Gemini API integration is not currently implemented.
+- AI Mentor requires valid OpenAI credentials for provider-backed responses.
+- Survey response collection is not implemented.
+- Startup idea edit and delete workflows are not currently implemented.
+- The application requires further real-user testing and security review.
 
-## Future improvements
+## 🔮 Future Improvements
 
-1. Add Alembic migrations and a documented backup/restore rehearsal.
-2. Add startup idea rename/edit/archive/delete workflows with confirmation.
-3. Add survey response capture and evidence provenance.
-4. Add sourced, dated competitor/market research integrations only with transparent citations and consent.
-5. Add shared rate limiting, email verification, password recovery, and optional MFA.
-6. Add browser-based end-to-end tests and accessibility checks.
-7. Add report snapshots only if users need reproducible historical exports.
-8. Add validated deployment, monitoring, and privacy/retention policies before inviting real users.
+1. Integrate Gemini API as an additional AI provider.
+2. Add automated, sourced competitor and market research.
+3. Implement startup idea editing and deletion.
+4. Add survey response collection and analytics.
+5. Improve dashboard analytics and visualization.
+6. Add email verification and password recovery.
+7. Add browser-based end-to-end testing.
+8. Improve accessibility and mobile responsiveness.
+9. Implement a documented database backup and restore process.
 
-## Project structure
+## 📁 Project Structure
 
 ```text
-Startup/
+StartupCompass-AI-/
+│
 ├── app.py
 ├── assessment.py
 ├── competitor_intelligence.py
@@ -249,18 +357,33 @@ Startup/
 ├── .gitignore
 ├── .python-version
 ├── render.yaml
+│
 ├── docs/
 │   └── PORTFOLIO_AND_IDEATHON_KIT.md
+│
 ├── templates/
+│
 ├── static/
 │   ├── css/
 │   ├── js/
 │   └── favicon.svg
+│
 └── tests/
 ```
 
-Local `.env`, SQLite database/backup files, virtual environments, caches, and generated files should not be committed.
+## 🤝 Feedback and Contributions
 
-## License
+StartupCompass AI is an evolving project.
 
-No license has been selected in this repository. All rights reserved by default unless the project owner adds a license file. Do not assume this code is open source or reuse it under an unselected license.
+Feedback, suggestions, and ideas for improvement are welcome. Explore the live application and share your experience.
+
+- **Live Demo:** https://startupcompass-ai-1.onrender.com/
+- **GitHub:** https://github.com/dev-Alankrit07/StartupCompass-AI-
+
+## 📄 License
+
+No license has been selected in this repository. All rights reserved by default unless the project owner adds a license file.
+
+---
+
+**StartupCompass AI — From Idea to Evidence.**
