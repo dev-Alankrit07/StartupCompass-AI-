@@ -1,0 +1,127 @@
+
+{% extends "base.html" %}
+
+{% block title %}Analyze Your Idea | StartupCompass AI{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/analyze.css') }}">
+{% endblock %}
+
+{% block page_js %}
+<script src="{{ url_for('static', filename='js/analyze.js') }}" defer></script>
+{% endblock %}
+
+{% block content %}
+<section class="form-page">
+    <div class="form-intro">
+        <span class="eyebrow">YOUR STARTUP JOURNEY STARTS HERE</span>
+        <h1>Let's understand your <span class="gradient-text">idea.</span></h1>
+        <p>
+            Tell us what you want to build, who it helps, and what problem
+            it solves. We'll help you identify strengths, gaps, and
+            practical experiments to validate your idea.
+        </p>
+    </div>
+
+    <form class="idea-form" action="{{ url_for('analyze') }}"
+          method="POST" id="ideaForm">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="form-progress">
+            <div>
+                <strong>Startup idea details</strong>
+                <span id="progressText" aria-live="polite">0 of 5 required fields completed</span>
+            </div>
+            <div class="progress-track" role="progressbar"
+                 aria-label="Required fields completed"
+                 aria-valuemin="0" aria-valuemax="5" aria-valuenow="0">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="name">What is your startup idea called? <span>*</span></label>
+            <input type="text" id="name" name="name"
+                   placeholder="e.g. CampusConnect"
+                   maxlength="150" value="{{ form_data.get('name', '') }}"
+                   required>
+            <small>Choose a working name. You can change it later.</small>
+        </div>
+
+        <div class="form-group">
+            <label for="description">Describe your idea <span>*</span></label>
+            <textarea id="description" name="description"
+                      placeholder="What are you planning to build, and how will it work?"
+                      minlength="10" maxlength="3000"
+                      required>{{ form_data.get('description', '') }}</textarea>
+            <small>Explain the main idea in your own words.</small>
+        </div>
+
+        <div class="form-group">
+            <label for="target_customer">Who is your target customer? <span>*</span></label>
+            <input type="text" id="target_customer" name="target_customer"
+                   placeholder="e.g. College students looking for internships"
+                   maxlength="250"
+                   value="{{ form_data.get('target_customer', '') }}" required>
+            <small>Be specific about the people who might use your product.</small>
+        </div>
+
+        <div class="form-group">
+            <label for="problem">What problem are you solving? <span>*</span></label>
+            <textarea id="problem" name="problem"
+                      placeholder="What difficulty do these customers face today?"
+                      minlength="10" maxlength="3000"
+                      required>{{ form_data.get('problem', '') }}</textarea>
+            <small>Describe the problem from the customer's perspective.</small>
+        </div>
+
+        <div class="form-group">
+            <label for="solution">How will your solution help? <span>*</span></label>
+            <textarea id="solution" name="solution"
+                      placeholder="How will your product or service solve this problem?"
+                      minlength="10" maxlength="3000"
+                      required>{{ form_data.get('solution', '') }}</textarea>
+            <small>Explain the value your idea could provide.</small>
+        </div>
+
+        <div class="form-group">
+            <label for="competitors">Competitors or alternatives <span>(optional)</span></label>
+            <textarea id="competitors" name="competitors"
+                      placeholder="What products, services, or existing methods do people use today?"
+                      maxlength="3000">{{ form_data.get('competitors', '') }}</textarea>
+            <small>Include direct competitors or even manual ways of solving the problem.</small>
+        </div>
+
+        <div class="form-group">
+            <label for="validation_evidence">What have you learned from potential customers? <span>(optional)</span></label>
+            <textarea id="validation_evidence" name="validation_evidence"
+                      placeholder="For example: interviewed 4 students this month; 3 described the same issue. Include what people did, not only what they said they might do."
+                      maxlength="3000">{{ form_data.get('validation_evidence', '') }}</textarea>
+            <small>Record interviews, observed behavior, prototypes, pilots, sign-ups, or results. Leave blank if you have not tested the idea yet.</small>
+        </div>
+
+        <div class="form-group">
+            <label for="business_model">How might this idea generate revenue and what could it cost? <span>(optional)</span></label>
+            <textarea id="business_model" name="business_model"
+                      placeholder="Who might pay, for what, how often, and what are the main costs? Clearly mark estimates as assumptions."
+                      maxlength="2000">{{ form_data.get('business_model', '') }}</textarea>
+            <small>A rough hypothesis is useful. Do not enter private financial or customer information.</small>
+        </div>
+
+        <div class="form-notice">
+            <span aria-hidden="true">💡</span>
+            <p>
+                <strong>Transparent assessment:</strong> scores are produced
+                by local rules from the information you provide. They are not
+                AI-generated, independently researched, or a prediction of
+                business success.
+            </p>
+        </div>
+
+        <button type="submit" class="button submit-button" id="submitButton" aria-busy="false">
+            Assess My Idea <span aria-hidden="true">→</span>
+        </button>
+    </form>
+</section>
+{% endblock %}

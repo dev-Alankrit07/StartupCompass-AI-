@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}Account settings | StartupCompass AI{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+{% endblock %}
+
+{% block page_js %}
+<script src="{{ url_for('static', filename='js/auth.js') }}" defer></script>
+{% endblock %}
+
+{% block content %}
+<section class="account-page">
+    <header class="account-header">
+        <span class="eyebrow">ACCOUNT SETTINGS</span>
+        <h1>Your account.</h1>
+        <p>Manage your sign-in details and private workspace.</p>
+    </header>
+
+    <div class="account-grid">
+        <section class="auth-card account-card">
+            <h2>Profile</h2>
+            <p><strong>Email:</strong> {{ user.email }}</p>
+            <form method="post" action="{{ url_for('account') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="action" value="update_name">
+                <label for="name">Account name</label>
+                <input id="name" name="name" type="text" maxlength="120"
+                       value="{{ user.name }}" autocomplete="name" required>
+                <button class="button" type="submit">Save name</button>
+            </form>
+        </section>
+
+        <section class="auth-card account-card">
+            <h2>Change password</h2>
+            <form method="post" action="{{ url_for('account') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="action" value="change_password">
+                <label for="current_password">Current password</label>
+                <div class="password-input">
+                    <input id="current_password" name="current_password" type="password"
+                           autocomplete="current-password" maxlength="256" required>
+                    <button type="button" class="password-toggle" data-password-target="current_password"
+                            aria-label="Show current password" aria-pressed="false">Show</button>
+                </div>
+                <label for="new_password">New password</label>
+                <div class="password-input">
+                    <input id="new_password" name="new_password" type="password"
+                           autocomplete="new-password" minlength="12" maxlength="256" required>
+                    <button type="button" class="password-toggle" data-password-target="new_password"
+                            aria-label="Show new password" aria-pressed="false">Show</button>
+                </div>
+                <label for="password_confirmation">Confirm new password</label>
+                <input id="password_confirmation" name="password_confirmation" type="password"
+                       autocomplete="new-password" minlength="12" maxlength="256" required>
+                <button class="button" type="submit">Change password</button>
+                <small>Changing your password signs out existing sessions on their next request.</small>
+            </form>
+        </section>
+
+        <section class="auth-card account-card account-danger">
+            <h2>Delete account and workspace</h2>
+            <p>Permanent deletion removes your account and all startup ideas and their assessment inputs/results, validation plans and activities, competitors and research notes, market personas/analyses/assumptions, financial plans/expenses, and mentor conversations/messages. This cannot be undone. It does not delete the SQLite database file itself or affect other users.</p>
+            <form method="post" action="{{ url_for('account') }}" id="deleteAccountForm">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="action" value="delete_account">
+                <label for="delete_password">Re-enter your password</label>
+                <input id="delete_password" name="password" type="password"
+                       autocomplete="current-password" maxlength="256" required>
+                <label for="confirm_delete">Type DELETE to confirm</label>
+                <input id="confirm_delete" name="confirm_delete" type="text"
+                       autocomplete="off" required>
+                <button class="button danger-button" type="submit">Permanently delete account</button>
+            </form>
+        </section>
+    </div>
+</section>
+{% endblock %}

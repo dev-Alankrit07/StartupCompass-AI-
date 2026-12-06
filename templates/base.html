@@ -1,0 +1,91 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="StartupCompass AI — From Idea to Evidence.">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>{% block title %}StartupCompass AI{% endblock %}</title>
+    <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+    <script src="{{ url_for('static', filename='js/base.js') }}" defer></script>
+    {% block page_css %}{% endblock %}
+    {% block page_js %}{% endblock %}
+</head>
+<body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <nav class="navbar" aria-label="Primary navigation">
+        <a class="brand" href="{{ url_for('dashboard') if current_user.is_authenticated else url_for('home') }}"
+           aria-label="StartupCompass AI — From Idea to Evidence">
+            <span class="brand-icon">S</span>
+            <span>StartupCompass<span class="brand-ai"> AI</span></span>
+        </a>
+        <button class="menu-toggle" type="button" aria-expanded="false"
+                aria-controls="primary-links" aria-label="Open navigation menu">
+            <span aria-hidden="true">☰</span>
+            <span class="menu-toggle-label">Menu</span>
+        </button>
+        <div class="nav-links" id="primary-links">
+            <a href="{{ url_for('home') }}"
+               {% if request.endpoint == 'home' %}aria-current="page"{% endif %}>Home</a>
+            {% if current_user.is_authenticated %}
+                <a href="{{ url_for('dashboard') }}"
+                   {% if request.endpoint == 'dashboard' %}aria-current="page"{% endif %}>Dashboard</a>
+                <a href="{{ url_for('analyze') }}"
+                   {% if request.endpoint == 'analyze' %}aria-current="page"{% endif %}>Analyze Idea</a>
+                <a href="{{ url_for('validation_studio') }}"
+                   {% if request.endpoint == 'validation_studio' %}aria-current="page"{% endif %}>Validation Studio</a>
+                <a href="{{ url_for('evidence_loop') }}"
+                   {% if request.endpoint == 'evidence_loop' %}aria-current="page"{% endif %}>Evidence Loop</a>
+                <a href="{{ url_for('competitor_intelligence') }}"
+                   {% if request.endpoint == 'competitor_intelligence' %}aria-current="page"{% endif %}>Competitors</a>
+                <a href="{{ url_for('market_research') }}"
+                   {% if request.endpoint == 'market_research' %}aria-current="page"{% endif %}>Market Research</a>
+                <a href="{{ url_for('financial_planner') }}"
+                   {% if request.endpoint == 'financial_planner' %}aria-current="page"{% endif %}>Financial Planner</a>
+                <a href="{{ url_for('ai_mentor') }}"
+                   {% if request.endpoint in ['ai_mentor', 'ai_mentor_message', 'delete_mentor_conversation'] %}aria-current="page"{% endif %}>AI Startup Mentor</a>
+                <a href="{{ url_for('reports_center') }}"
+                   {% if request.endpoint in ['reports_center', 'report_preview', 'report_download_html', 'report_download_pdf'] %}aria-current="page"{% endif %}>Reports</a>
+                <a href="{{ url_for('account') }}"
+                   {% if request.endpoint == 'account' %}aria-current="page"{% endif %}>Account</a>
+                <form class="nav-logout" method="post" action="{{ url_for('logout') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit">Sign out</button>
+                </form>
+            {% else %}
+                <a href="{{ url_for('login') }}"
+                   {% if request.endpoint == 'login' %}aria-current="page"{% endif %}>Sign in</a>
+                <a class="button button-small{% if request.endpoint == 'register' %} is-active{% endif %}"
+                   href="{{ url_for('register') }}"
+                   {% if request.endpoint == 'register' %}aria-current="page"{% endif %}>Create account</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <main id="main-content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-container" aria-live="polite">
+                    {% for category, message in messages %}
+                        <div class="flash flash-{{ category }}"
+                             role="{{ 'alert' if category == 'error' else 'status' }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        <a class="brand footer-brand"
+           href="{{ url_for('dashboard') if current_user.is_authenticated else url_for('home') }}">
+            StartupCompass<span class="brand-ai"> AI</span>
+        </a>
+        <p>From Idea to Evidence.</p>
+        <p class="footer-note">Make informed decisions. Validate before you invest.</p>
+        <a class="footer-home-link" href="{{ url_for('home') }}">Return to StartupCompass AI</a>
+    </footer>
+</body>
+</html>

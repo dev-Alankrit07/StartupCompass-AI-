@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}Create account | StartupCompass AI{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+{% endblock %}
+
+{% block page_js %}
+<script src="{{ url_for('static', filename='js/auth.js') }}" defer></script>
+{% endblock %}
+
+{% block content %}
+<section class="auth-page">
+    <div class="auth-intro">
+        <span class="eyebrow">YOUR PRIVATE WORKSPACE</span>
+        <h1>Make your next step <span class="gradient-text">evidence-led.</span></h1>
+        <p>Create an account to keep startup ideas and research private to your workspace.</p>
+    </div>
+    <form class="auth-card" method="post" action="{{ url_for('register') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        {% if request.values.get('next') %}<input type="hidden" name="next" value="{{ request.values.get('next') }}">{% endif %}
+        <h2>Create your account</h2>
+        <label for="name">Your name</label>
+        <input id="name" name="name" type="text" autocomplete="name"
+               maxlength="120" value="{{ form_data.get('name', '') }}" required autofocus>
+        <label for="email">Email address</label>
+        <input id="email" name="email" type="email" autocomplete="email"
+               maxlength="254" value="{{ form_data.get('email', '') }}" required>
+        <label for="password">Password</label>
+        <div class="password-input">
+            <input id="password" name="password" type="password"
+                   autocomplete="new-password" minlength="12" maxlength="256" required>
+            <button type="button" class="password-toggle" data-password-target="password"
+                    aria-label="Show password" aria-pressed="false">Show</button>
+        </div>
+        <small>Use at least 12 characters. Passwords are stored as secure hashes.</small>
+        <label for="password_confirmation">Confirm password</label>
+        <div class="password-input">
+            <input id="password_confirmation" name="password_confirmation" type="password"
+                   autocomplete="new-password" minlength="12" maxlength="256" required>
+            <button type="button" class="password-toggle" data-password-target="password_confirmation"
+                    aria-label="Show password confirmation" aria-pressed="false">Show</button>
+        </div>
+        <button class="button auth-submit" type="submit">Create account</button>
+        <p class="auth-switch">Already registered? <a href="{{ url_for('login') }}">Sign in</a></p>
+    </form>
+</section>
+{% endblock %}

@@ -1,0 +1,379 @@
+{% extends "base.html" %}
+
+{% block title %}Competitor Intelligence | StartupCompass AI{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/competitors.css') }}">
+{% endblock %}
+
+{% block page_js %}
+<script src="{{ url_for('static', filename='js/competitors.js') }}" defer></script>
+{% endblock %}
+
+{% block content %}
+<section class="competitor-page">
+    <header class="competitor-header">
+        <div>
+            <span class="eyebrow">COMPETITOR INTELLIGENCE</span>
+            <h1>Understand alternatives.<br><span class="gradient-text">Find your difference.</span></h1>
+            <p>Organize what you learn about competitors, compare entered information, and identify hypotheses to test with customers.</p>
+        </div>
+        <aside class="research-disclaimer">
+            <strong>Research integrity</strong>
+            <p>This workspace does not browse competitor sites or verify claims. Enter sources and dates yourself; comparisons are hypotheses based on your notes.</p>
+        </aside>
+    </header>
+
+    {% if not idea %}
+    <section class="competitor-empty">
+        <div class="empty-icon" aria-hidden="true">✦</div>
+        <h2>Save an idea before researching competitors</h2>
+        <p>Competitor records and research notes are linked to a saved startup idea.</p>
+        <a class="button" href="{{ url_for('analyze') }}">Analyze your first idea <span aria-hidden="true">→</span></a>
+    </section>
+    {% else %}
+    <section class="idea-context">
+        <div>
+            <span class="eyebrow">SELECTED STARTUP IDEA</span>
+            <h2>{{ idea.name }}</h2>
+            <p><strong>Target customers:</strong> {{ idea.target_customer }}</p>
+            <p><strong>Problem:</strong> {{ idea.problem|truncate(230, true, '...') }}</p>
+        </div>
+        <a class="button button-secondary"
+           href="{{ url_for('results', idea_id=idea.id) }}">View assessment</a>
+    </section>
+
+    <section class="competitor-section" aria-labelledby="competitor-form-title">
+        <header class="competitor-section-heading">
+            <div>
+                <span class="eyebrow">COMPETITOR RECORDS</span>
+                <h2 id="competitor-form-title">{{ 'Edit competitor' if editing else 'Add a competitor or alternative' }}</h2>
+                <p>Enter only information you have gathered. Add the source and date in research notes so claims can be checked later.</p>
+            </div>
+        </header>
+
+        <form class="competitor-form card-surface"
+              method="post"
+              action="{{ url_for('competitor_intelligence', idea_id=idea.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="action" value="save_competitor">
+            {% if editing %}
+            <input type="hidden" name="competitor_id" value="{{ editing.id }}">
+            {% endif %}
+
+            <div class="form-grid">
+                <div class="form-field">
+                    <label for="competitorName">Competitor or alternative name <span aria-hidden="true">*</span></label>
+                    <input type="text" id="competitorName" name="name" maxlength="150" required
+                           value="{{ competitor_form.get('name', editing.name if editing else '') }}"
+                           placeholder="e.g. Existing service or manual workaround">
+                </div>
+                <div class="form-field">
+                    <label for="websiteUrl">Website URL <span class="optional-label">(optional)</span></label>
+                    <input type="url" id="websiteUrl" name="website_url" maxlength="500"
+                           value="{{ competitor_form.get('website_url', editing.website_url if editing else '') }}"
+                           placeholder="https://example.com">
+                    <small>Only HTTP and HTTPS links are accepted. Links are stored, not fetched.</small>
+                </div>
+                <div class="form-field field-wide">
+                    <label for="competitorDescription">Product or service description <span aria-hidden="true">*</span></label>
+                    <textarea id="competitorDescription" name="description" maxlength="3000" required
+                              placeholder="What does this product or alternative appear to do?">{{ competitor_form.get('description', editing.description if editing else '') }}</textarea>
+                </div>
+                <div class="form-field">
+                    <label for="targetCustomers">Target customers</label>
+                    <textarea id="targetCustomers" name="target_customers" maxlength="500"
+                              placeholder="Who appears to use or buy it?">{{ competitor_form.get('target_customers', editing.target_customers if editing else '') }}</textarea>
+                </div>
+                <div class="form-field">
+                    <label for="mainProblem">Main problem solved</label>
+                    <textarea id="mainProblem" name="main_problem" maxlength="2000"
+                              placeholder="Which customer need does it address?">{{ competitor_form.get('main_problem', editing.main_problem if editing else '') }}</textarea>
+                </div>
+                <div class="form-field">
+                    <label for="features">Main features</label>
+                    <textarea id="features" name="features" maxlength="2000"
+                              placeholder="Separate features with commas or new lines.">{{ competitor_form.get('features', editing.features if editing else '') }}</textarea>
+                </div>
+                <div class="form-field">
+                    <label for="pricing">Pricing information</label>
+                    <textarea id="pricing" name="pricing" maxlength="500"
+                              placeholder="Enter the observed price and plan, or leave blank if unknown.">{{ competitor_form.get('pricing', editing.pricing if editing else '') }}</textarea>
+                </div>
+                <div class="form-field">
+                    <label for="strengths">Observed strengths</label>
+                    <textarea id="strengths" name="strengths" maxlength="2000"
+                              placeholder="What appears useful based on your research?">{{ competitor_form.get('strengths', editing.strengths if editing else '') }}</textarea>
+                </div>
+                <div class="form-field">
+                    <label for="weaknesses">Observed limitations or weaknesses</label>
+                    <textarea id="weaknesses" name="weaknesses" maxlength="2000"
+                              placeholder="Record sourced observations or customer feedback.">{{ competitor_form.get('weaknesses', editing.weaknesses if editing else '') }}</textarea>
+                </div>
+                <div class="form-field field-wide">
+                    <label for="sourceNotes">Source notes</label>
+                    <textarea id="sourceNotes" name="source_notes" maxlength="2000"
+                              placeholder="Add a brief source note or point to a saved research note below.">{{ competitor_form.get('source_notes', editing.source_notes if editing else '') }}</textarea>
+                </div>
+            </div>
+            <div class="form-actions">
+                <button class="button" type="submit">{{ 'Save competitor changes' if editing else 'Add competitor' }}</button>
+                {% if editing %}
+                <a class="button button-secondary"
+                   href="{{ url_for('competitor_intelligence', idea_id=idea.id) }}">Cancel edit</a>
+                {% endif %}
+            </div>
+        </form>
+    </section>
+
+    <section class="competitor-section" aria-labelledby="saved-competitors-title">
+        <header class="competitor-section-heading">
+            <div>
+                <span class="eyebrow">YOUR RESEARCH SET</span>
+                <h2 id="saved-competitors-title">Saved competitors and alternatives</h2>
+                <p>{{ competitors|length }} record{{ '' if competitors|length == 1 else 's' }} for this idea. Select up to six for side-by-side comparison.</p>
+            </div>
+        </header>
+
+        {% if competitors %}
+        <form class="compare-form" method="get"
+              action="{{ url_for('competitor_intelligence', idea_id=idea.id) }}">
+            <div class="compare-toolbar">
+                <strong>Select records to compare</strong>
+                <div>
+                    <button class="button" type="submit">Compare selected</button>
+                    {% if comparison %}
+                    <a class="button button-secondary"
+                       href="{{ url_for('competitor_intelligence', idea_id=idea.id) }}">Clear comparison</a>
+                    {% endif %}
+                </div>
+            </div>
+            <p class="compare-feedback" id="compareFeedback" role="status" aria-live="polite"></p>
+
+            <div class="competitor-grid">
+                {% for competitor in competitors %}
+                <article class="competitor-card">
+                    <label class="compare-select">
+                        <input type="checkbox" name="compare" value="{{ competitor.id }}"
+                               {% if competitor.id in selected_ids %}checked{% endif %}
+                               aria-label="Select {{ competitor.name }} to compare">
+                        <span>Select to compare</span>
+                    </label>
+                    <div class="competitor-card-heading">
+                        <div>
+                            <h3>{{ competitor.name }}</h3>
+                            {% if competitor.website_url %}
+                            <a class="external-link" href="{{ competitor.website_url }}"
+                               target="_blank" rel="noopener noreferrer">{{ competitor.website_url }}</a>
+                            {% else %}
+                            <span class="no-data">No website entered</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <p>{{ competitor.description }}</p>
+                    <dl class="competitor-facts">
+                        <div><dt>Target customers</dt><dd>{{ competitor.target_customers or 'Not entered' }}</dd></div>
+                        <div><dt>Pricing</dt><dd>{{ competitor.pricing or 'Unknown / not entered' }}</dd></div>
+                        <div><dt>Strengths</dt><dd>{{ competitor.strengths or 'Not entered' }}</dd></div>
+                        <div><dt>Limitations</dt><dd>{{ competitor.weaknesses or 'Not entered' }}</dd></div>
+                    </dl>
+                    <div class="competitor-card-actions">
+                        <a class="button button-secondary button-small"
+                           href="{{ url_for('competitor_intelligence', idea_id=idea.id, edit=competitor.id) }}">Edit</a>
+                        <button class="button button-danger button-small delete-trigger"
+                                type="submit" form="delete-competitor-{{ competitor.id }}">Remove</button>
+                    </div>
+                </article>
+                {% endfor %}
+            </div>
+        </form>
+
+        {% for competitor in competitors %}
+        <form id="delete-competitor-{{ competitor.id }}" method="post"
+              action="{{ url_for('competitor_intelligence', idea_id=idea.id) }}"
+              class="hidden-form delete-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="action" value="delete_competitor">
+            <input type="hidden" name="competitor_id" value="{{ competitor.id }}">
+        </form>
+        {% endfor %}
+        {% else %}
+        <div class="competitor-empty compact-empty">
+            <h3>No competitor records yet</h3>
+            <p>Add a direct competitor, indirect alternative, manual workaround, or “do nothing” option. Unknown pricing can remain blank.</p>
+        </div>
+        {% endif %}
+    </section>
+
+    {% if comparison %}
+    <section class="competitor-section comparison-section" aria-labelledby="comparison-title">
+        <header class="competitor-section-heading">
+            <div>
+                <span class="eyebrow">SIDE-BY-SIDE COMPARISON</span>
+                <h2 id="comparison-title">Entered information at a glance</h2>
+                <p>Blank fields mean no information was entered. They do not indicate a competitor lacks a feature.</p>
+            </div>
+        </header>
+        <div class="comparison-scroll" tabindex="0" aria-label="Scrollable competitor comparison table">
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Dimension</th>
+                        <th scope="col">Your idea: {{ idea.name }}</th>
+                        {% for competitor in comparison %}
+                        <th scope="col">{{ competitor.name }}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><th scope="row">Target audience</th><td>{{ idea.target_customer }}</td>{% for competitor in comparison %}<td>{{ competitor.target_customers or 'Not entered' }}</td>{% endfor %}</tr>
+                    <tr><th scope="row">Main problem solved</th><td>{{ idea.problem }}</td>{% for competitor in comparison %}<td>{{ competitor.main_problem or competitor.description }}</td>{% endfor %}</tr>
+                    <tr><th scope="row">Key features / approach</th><td>{{ idea.solution }}</td>{% for competitor in comparison %}<td>{{ competitor.features or 'Not entered' }}</td>{% endfor %}</tr>
+                    <tr><th scope="row">Pricing</th><td>{{ idea.business_model or 'Not entered' }}</td>{% for competitor in comparison %}<td>{{ competitor.pricing or 'Unknown / not entered' }}</td>{% endfor %}</tr>
+                    <tr><th scope="row">Strengths</th><td>To be tested with customers</td>{% for competitor in comparison %}<td>{{ competitor.strengths or 'Not entered' }}</td>{% endfor %}</tr>
+                    <tr><th scope="row">Limitations</th><td>To be tested with customers</td>{% for competitor in comparison %}<td>{{ competitor.weaknesses or 'Not entered' }}</td>{% endfor %}</tr>
+                    <tr>
+                        <th scope="row">Potential differentiation hypothesis</th>
+                        <td>Differentiate only where customers value a demonstrated outcome.</td>
+                        {% for competitor in comparison %}
+                        <td>{{ differentiation.per_competitor.get(competitor.id, 'No entered detail to compare.') }}</td>
+                        {% endfor %}
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="competitor-section hypothesis-section" aria-labelledby="hypothesis-title">
+        <div class="hypothesis-banner">
+            <span aria-hidden="true">i</span>
+            <p><strong>Hypotheses, not verified facts.</strong> The following analysis is derived from the competitor records you entered. It does not confirm market gaps, feature absence, prices, or customer demand.</p>
+        </div>
+        <header class="competitor-section-heading">
+            <div>
+                <span class="eyebrow">DIFFERENTIATION ANALYSIS</span>
+                <h2 id="hypothesis-title">What might be worth testing?</h2>
+            </div>
+        </header>
+        <div class="analysis-grid">
+            <article class="analysis-card">
+                <h3>{% if comparison|length > 1 %}Common features entered{% else %}Features entered for this competitor{% endif %}</h3>
+                {% if differentiation.common_features %}
+                <ul>{% for feature in differentiation.common_features %}<li>{{ feature }}</li>{% endfor %}</ul>
+                {% else %}
+                <p>No comparable feature terms were entered across the selected records.</p>
+                {% endif %}
+            </article>
+            <article class="analysis-card">
+                <h3>Potential gaps or underserved needs</h3>
+                <ul>{% for item in differentiation.potential_gaps %}<li>{{ item }}</li>{% endfor %}</ul>
+            </article>
+            <article class="analysis-card">
+                <h3>Possible differentiators to test</h3>
+                <ul>{% for item in differentiation.differentiators %}<li>{{ item }}</li>{% endfor %}</ul>
+            </article>
+            <article class="analysis-card">
+                <h3>Questions for further research</h3>
+                <ul>{% for item in differentiation.research_questions %}<li>{{ item }}</li>{% endfor %}</ul>
+            </article>
+        </div>
+        <article class="recommended-actions">
+            <h3>Three recommended actions</h3>
+            <ol>
+                {% for action in differentiation.actions %}
+                <li><strong>{{ action.title }}</strong><span>{{ action.detail }}</span></li>
+                {% endfor %}
+            </ol>
+        </article>
+        <p class="analysis-note">{{ differentiation.note }}</p>
+    </section>
+    {% endif %}
+
+    <section class="competitor-section research-section" aria-labelledby="research-title">
+        <header class="competitor-section-heading">
+            <div>
+                <span class="eyebrow">SOURCE LOG</span>
+                <h2 id="research-title">{{ 'Edit research note' if research_edit else 'Save a research note' }}</h2>
+                <p>Record where information came from and when it was last checked. Competitor details are not fetched automatically.</p>
+            </div>
+        </header>
+        <form class="research-form card-surface" method="post"
+              action="{{ url_for('competitor_intelligence', idea_id=idea.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="action" value="save_research">
+            {% if research_edit %}
+            <input type="hidden" name="research_id" value="{{ research_edit.id }}">
+            {% endif %}
+            <div class="form-grid">
+                <div class="form-field">
+                    <label for="sourceName">Source name <span aria-hidden="true">*</span></label>
+                    <input type="text" id="sourceName" name="source_name" maxlength="150" required
+                           value="{{ research_form.get('source_name', research_edit.source_name if research_edit else '') }}"
+                           placeholder="e.g. Product pricing page">
+                </div>
+                <div class="form-field">
+                    <label for="sourceUrl">Source URL <span class="optional-label">(optional)</span></label>
+                    <input type="url" id="sourceUrl" name="source_url" maxlength="500"
+                           value="{{ research_form.get('source_url', research_edit.source_url if research_edit else '') }}"
+                           placeholder="https://example.com/source">
+                </div>
+                <div class="form-field">
+                    <label for="lastVerified">Last verified date <span class="optional-label">(optional)</span></label>
+                    <input type="date" id="lastVerified" name="last_verified"
+                           value="{{ research_form.get('last_verified', research_edit.last_verified.isoformat() if research_edit and research_edit.last_verified else '') }}">
+                </div>
+                <div class="form-field field-wide">
+                    <label for="researchNotes">Research notes <span aria-hidden="true">*</span></label>
+                    <textarea id="researchNotes" name="notes" maxlength="4000" required
+                              placeholder="What did you observe? Keep fact, estimate, and interpretation distinct.">{{ research_form.get('notes', research_edit.notes if research_edit else '') }}</textarea>
+                </div>
+            </div>
+            <div class="form-actions">
+                <button class="button" type="submit">{{ 'Update research note' if research_edit else 'Save research note' }}</button>
+                {% if research_edit %}
+                <a class="button button-secondary"
+                   href="{{ url_for('competitor_intelligence', idea_id=idea.id) }}">Cancel edit</a>
+                {% endif %}
+            </div>
+        </form>
+
+        <div class="research-note-list">
+            {% for note in research_notes %}
+            <article class="research-note-card">
+                <header>
+                    <div>
+                        <h3>{{ note.source_name }}</h3>
+                        {% if note.source_url %}
+                        <a class="external-link" href="{{ note.source_url }}" target="_blank" rel="noopener noreferrer">{{ note.source_url }}</a>
+                        {% endif %}
+                    </div>
+                    <div class="research-dates">
+                        <span>Added {{ note.added_at.strftime('%d %b %Y') }}</span>
+                        <span>Last verified {{ note.last_verified.strftime('%d %b %Y') if note.last_verified else 'Not recorded' }}</span>
+                    </div>
+                </header>
+                <p>{{ note.notes }}</p>
+                <div class="note-actions">
+                    <a class="button button-secondary button-small"
+                       href="{{ url_for('competitor_intelligence', idea_id=idea.id, edit_research=note.id) }}">Edit note</a>
+                    <form method="post" action="{{ url_for('competitor_intelligence', idea_id=idea.id) }}"
+                          class="confirm-delete-form">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="action" value="delete_research">
+                        <input type="hidden" name="research_id" value="{{ note.id }}">
+                        <button class="button button-danger button-small delete-trigger" type="submit">Remove note</button>
+                    </form>
+                </div>
+            </article>
+            {% else %}
+            <div class="competitor-empty compact-empty">
+                <h3>No research sources saved yet</h3>
+                <p>Add the source name, optional URL, what you observed, and the date you last verified it.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+</section>
+{% endblock %}

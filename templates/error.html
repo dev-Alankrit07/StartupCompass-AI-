@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ status_code }} | StartupCompass AI</title>
+    <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/error.css') }}">
+</head>
+<body>
+    <main class="error-page">
+        <a class="brand" href="{{ url_for('home') }}">
+            <span class="brand-icon" aria-hidden="true">S</span>
+            <span>StartupCompass<span class="brand-ai"> AI</span></span>
+        </a>
+        <p class="eyebrow">FROM IDEA TO EVIDENCE</p>
+        <h1>{{ status_code }}</h1>
+        <h2>
+            {% if status_code == 404 %}
+                We couldn't find that page.
+            {% else %}
+                Something went wrong.
+            {% endif %}
+        </h2>
+        <p>
+            {% if status_code == 404 %}
+                Check the address or return to the StartupCompass homepage.
+            {% else %}
+                Please try again in a moment. No internal error details are shown here.
+            {% endif %}
+        </p>
+        <a class="button" href="{{ url_for('home') }}">Return to StartupCompass</a>
+    </main>
+</body>
+</html>

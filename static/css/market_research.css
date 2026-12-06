@@ -1,0 +1,664 @@
+.market-page {
+    width: min(1180px, 92%);
+    margin: 0 auto;
+    padding: 52px 0 42px;
+}
+
+.market-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(250px, 330px);
+    align-items: center;
+    gap: 34px;
+    margin-bottom: 27px;
+}
+
+.market-hero h1 {
+    margin: 12px 0;
+    font-size: clamp(32px, 5vw, 48px);
+    line-height: 1.14;
+    letter-spacing: -1.7px;
+}
+
+.market-hero > div > p,
+.market-section-heading p {
+    max-width: 760px;
+    margin: 0;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.market-integrity {
+    padding: 19px;
+    border: 1px solid #e4e0ff;
+    border-radius: 15px;
+    background: #f8f7ff;
+}
+
+.market-integrity strong {
+    font-size: 13px;
+}
+
+.market-integrity p {
+    margin: 8px 0 0;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.75;
+}
+
+.market-idea-context,
+.surface,
+.market-empty,
+.empty-inline {
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: var(--shadow);
+}
+
+.market-idea-context {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 22px;
+    margin-bottom: 42px;
+    padding: 21px 24px;
+}
+
+.market-idea-context h2 {
+    margin: 5px 0;
+    font-size: 20px;
+}
+
+.market-idea-context p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.context-links,
+.form-actions,
+.card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+}
+
+.market-page .button-danger {
+    border-color: #f3cbd0;
+    background: #fff5f6;
+    color: var(--danger);
+}
+
+.market-page .button-danger:hover {
+    background: #ffe8eb;
+}
+
+.market-section {
+    margin: 0 0 48px;
+}
+
+.market-section-heading {
+    margin-bottom: 17px;
+}
+
+.market-section-heading h2 {
+    margin: 6px 0;
+    font-size: clamp(22px, 3vw, 29px);
+    letter-spacing: -0.7px;
+}
+
+.market-section-heading p {
+    max-width: 850px;
+}
+
+.surface {
+    padding: 24px;
+}
+
+.market-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 17px;
+}
+
+.market-field {
+    min-width: 0;
+}
+
+.field-wide {
+    grid-column: 1 / -1;
+}
+
+.market-field label {
+    display: block;
+    margin-bottom: 7px;
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.market-field label span {
+    color: #d64155;
+}
+
+.market-field input,
+.market-field textarea,
+.market-field select {
+    display: block;
+    width: 100%;
+    min-height: 43px;
+    padding: 10px 12px;
+    border: 1px solid #dfe2ec;
+    border-radius: 9px;
+    background: #fcfcfe;
+    color: var(--text);
+    font: inherit;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.market-field textarea {
+    min-height: 91px;
+    resize: vertical;
+}
+
+.market-field input:focus-visible,
+.market-field textarea:focus-visible,
+.market-field select:focus-visible {
+    outline: 3px solid rgba(108, 92, 231, 0.27);
+    outline-offset: 2px;
+}
+
+.market-field small {
+    display: block;
+    margin-top: 5px;
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1.6;
+}
+
+.form-actions {
+    margin-top: 20px;
+}
+
+.formula-guide {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.formula-guide article {
+    padding: 16px;
+    border: 1px solid #e7e6f2;
+    border-radius: 13px;
+    background: #fbfbfe;
+}
+
+.formula-guide strong {
+    color: var(--primary);
+    font-size: 15px;
+}
+
+.formula-guide p {
+    margin: 6px 0 0;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+.calculator-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 16px;
+}
+
+.calculator-card {
+    display: grid;
+    gap: 14px;
+}
+
+.calculator-heading {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 2px;
+}
+
+.calculator-icon,
+.recommendation-number {
+    display: grid;
+    flex: 0 0 37px;
+    place-items: center;
+    width: 37px;
+    height: 37px;
+    border-radius: 12px;
+    background: #f0efff;
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.calculator-heading h3 {
+    margin: 1px 0 5px;
+    font-size: 17px;
+}
+
+.calculator-heading p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.formula-line {
+    margin: 0;
+    padding: 11px 12px;
+    border-radius: 9px;
+    background: #f7f6ff;
+    color: #53546a;
+    font-size: 11px;
+    line-height: 1.65;
+}
+
+.calculator-card > .button {
+    justify-self: start;
+}
+
+.estimate-disclaimer {
+    margin: 17px 0 0;
+    padding: 14px 16px;
+    border-left: 3px solid #7a70e8;
+    border-radius: 8px;
+    background: #f8f7ff;
+    color: #55556b;
+    font-size: 11px;
+    line-height: 1.75;
+}
+
+.calculation-results {
+    margin-top: 22px;
+}
+
+.calculation-results > h3 {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0 0 12px;
+    font-size: 17px;
+}
+
+.calculation-results > h3 span {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.calculation-card {
+    margin-top: 12px;
+    padding: 20px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: #fff;
+}
+
+.calculation-card > header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.calculation-card h4 {
+    margin: 0;
+    font-size: 15px;
+}
+
+.saved-badge,
+.segment-tag {
+    padding: 5px 9px;
+    border-radius: 999px;
+    background: #eff9f5;
+    color: #167b58;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.market-size-values {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin: 15px 0;
+}
+
+.market-size-values > div {
+    display: grid;
+    gap: 6px;
+    padding: 13px;
+    border-radius: 10px;
+    background: #f8f8fc;
+}
+
+.market-size-values span {
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.7px;
+}
+
+.market-size-values strong {
+    overflow-wrap: anywhere;
+    font-size: clamp(12px, 1.7vw, 16px);
+}
+
+.calculation-card h5 {
+    margin: 14px 0 7px;
+    font-size: 12px;
+}
+
+.formula-breakdown {
+    margin: 0;
+    padding-left: 19px;
+    color: #52536a;
+    font-size: 11px;
+    line-height: 1.8;
+}
+
+.entered-inputs {
+    margin: 9px 0 0;
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1.7;
+}
+
+.persona-grid,
+.recommendation-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 16px;
+}
+
+.persona-card > header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.persona-card h3 {
+    margin: 5px 0 14px;
+    font-size: 18px;
+    overflow-wrap: anywhere;
+}
+
+.segment-tag {
+    background: #f0efff;
+    color: var(--primary);
+    text-align: right;
+}
+
+.persona-facts {
+    display: grid;
+    gap: 11px;
+    margin: 0;
+}
+
+.persona-facts > div {
+    padding-bottom: 9px;
+    border-bottom: 1px solid #eff0f5;
+}
+
+.persona-facts dt {
+    margin-bottom: 4px;
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+}
+
+.persona-facts dd {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+.card-actions {
+    margin-top: 15px;
+}
+
+.assumption-list {
+    display: grid;
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.assumption-card {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.assumption-main {
+    min-width: 0;
+}
+
+.assumption-main h3 {
+    margin: 0 0 10px;
+    font-size: 15px;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+}
+
+.assumption-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-bottom: 10px;
+}
+
+.tag {
+    display: inline-block;
+    padding: 5px 8px;
+    border-radius: 999px;
+    background: #f1f2f7;
+    color: #55566a;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.importance-high,
+.status-challenged {
+    background: #fff1f0;
+    color: #a53630;
+}
+
+.importance-medium,
+.status-in-progress {
+    background: #fff7e8;
+    color: #986018;
+}
+
+.status-supported {
+    background: #eff9f5;
+    color: #167b58;
+}
+
+.assumption-main p {
+    margin: 6px 0;
+    color: #55566a;
+    font-size: 11px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+.assumption-main small {
+    display: inline-block;
+    margin-top: 5px;
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.recommendation-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.recommendation-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 17px;
+}
+
+.recommendation-number {
+    flex-basis: 32px;
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    font-size: 10px;
+}
+
+.recommendation-card h3 {
+    margin: 1px 0 6px;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.recommendation-card p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.market-empty,
+.empty-inline {
+    padding: 32px;
+    text-align: center;
+}
+
+.market-empty {
+    padding: 54px 24px;
+}
+
+.empty-symbol {
+    display: grid;
+    place-items: center;
+    width: 54px;
+    height: 54px;
+    margin: 0 auto 15px;
+    border-radius: 16px;
+    background: #f0efff;
+    color: var(--primary);
+    font-size: 24px;
+}
+
+.market-empty h2,
+.empty-inline h3 {
+    margin: 0 0 8px;
+    font-size: 19px;
+}
+
+.market-empty p,
+.empty-inline p {
+    max-width: 600px;
+    margin: 0 auto 17px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+.hidden-form {
+    display: none;
+}
+
+@media (max-width: 900px) {
+    .market-hero {
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
+
+    .recommendation-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 650px) {
+    .market-page {
+        padding-top: 38px;
+    }
+
+    .market-idea-context,
+    .assumption-card {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .market-form-grid,
+    .calculator-grid,
+    .formula-guide,
+    .persona-grid,
+    .recommendation-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .market-form-grid .field-wide {
+        grid-column: auto;
+    }
+
+    .surface {
+        padding: 18px;
+    }
+
+    .market-size-values {
+        grid-template-columns: 1fr;
+    }
+
+    .context-links {
+        width: 100%;
+    }
+
+    .context-links .button {
+        flex: 1;
+        text-align: center;
+    }
+}
+
+@media print {
+    .navbar,
+    .footer,
+    .flash-container,
+    .market-hero,
+    .market-idea-context,
+    .market-form,
+    .calculator-grid,
+    .form-actions,
+    .card-actions,
+    .recommendations-section {
+        display: none !important;
+    }
+
+    .market-page {
+        width: 100%;
+        padding: 0;
+    }
+
+    .market-section,
+    .surface,
+    .calculation-card {
+        break-inside: avoid;
+        box-shadow: none;
+    }
+
+    body {
+        background: #fff;
+    }
+}

@@ -1,0 +1,202 @@
+
+{% extends "base.html" %}
+
+{% block title %}StartupCompass AI | From Idea to Evidence{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/index.css') }}">
+{% endblock %}
+
+{% block page_js %}
+<script src="{{ url_for('static', filename='js/index.js') }}" defer></script>
+{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="hero-content">
+        <div class="eyebrow">
+            <span class="status-dot"></span>
+            BUILT FOR FIRST-TIME FOUNDERS
+        </div>
+
+        <h1>
+            Don't just have an idea.<br>
+            <span class="gradient-text">Find the evidence.</span>
+        </h1>
+
+        <p class="hero-description">
+            Turn your startup idea into a clear plan. Understand your
+            customers, identify risks, and discover what to validate
+            before spending time or money building.
+        </p>
+
+        <div class="hero-actions">
+            {% if current_user.is_authenticated %}
+            <a class="button" href="{{ url_for('analyze') }}">
+                Analyze My Idea <span aria-hidden="true">→</span>
+            </a>
+            <a class="button button-secondary"
+               href="{{ url_for('dashboard') }}">
+                Explore Dashboard
+            </a>
+            <a class="button button-secondary"
+               href="{{ url_for('validation_studio') }}">
+                Customer Validation Studio
+            </a>
+            <a class="button button-secondary"
+               href="{{ url_for('competitor_intelligence') }}">
+                Competitor Intelligence
+            </a>
+            <a class="button button-secondary"
+               href="{{ url_for('ai_mentor') }}">
+                AI Startup Mentor
+            </a>
+            {% else %}
+            <a class="button" href="{{ url_for('register') }}">
+                Create a private workspace <span aria-hidden="true">→</span>
+            </a>
+            <a class="button button-secondary" href="{{ url_for('login') }}">
+                Sign in
+            </a>
+            {% endif %}
+        </div>
+
+        <div class="hero-trust">
+            <span>✓ Beginner friendly</span>
+            <span>✓ Evidence focused</span>
+            <span>✓ Start for free</span>
+        </div>
+    </div>
+
+    <div class="hero-visual">
+        <div class="visual-glow"></div>
+
+        <div class="preview-card">
+            <div class="preview-top">
+                <div>
+                    <span class="muted-label">YOUR STARTUP JOURNEY</span>
+                    <h3>From idea to validation</h3>
+                </div>
+                <span class="preview-symbol">↗</span>
+            </div>
+
+            <div class="journey-step">
+                <span class="journey-number">01</span>
+                <div>
+                    <strong>Define the problem</strong>
+                    <p>Who are you helping?</p>
+                </div>
+                <span class="step-status">Start here</span>
+            </div>
+
+            <div class="journey-step">
+                <span class="journey-number">02</span>
+                <div>
+                    <strong>Talk to customers</strong>
+                    <p>Test your assumptions.</p>
+                </div>
+            </div>
+
+            <div class="journey-step">
+                <span class="journey-number">03</span>
+                <div>
+                    <strong>Collect evidence</strong>
+                    <p>Learn what works.</p>
+                </div>
+            </div>
+
+            <div class="journey-step last-step">
+                <span class="journey-number">04</span>
+                <div>
+                    <strong>Decide your next move</strong>
+                    <p>Build, refine, or rethink.</p>
+                </div>
+            </div>
+
+            <div class="preview-footer">
+                <span class="status-dot"></span>
+                Your next step starts with a question.
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="section-heading">
+        <span class="eyebrow">A SMARTER START</span>
+        <h2>Everything starts with a better question.</h2>
+        <p>
+            You don't need a perfect business plan.
+            You need a way to test it.
+        </p>
+    </div>
+
+    <div class="feature-grid">
+        <article class="feature-card">
+            <div class="feature-icon icon-purple">01</div>
+            <h3>Clarify your idea</h3>
+            <p>
+                Describe the problem, solution, and people
+                you want to serve.
+            </p>
+        </article>
+
+        <article class="feature-card">
+            <div class="feature-icon icon-blue">02</div>
+            <h3>Identify your risks</h3>
+            <p>
+                Find missing information and assumptions
+                that need testing.
+            </p>
+        </article>
+
+        <article class="feature-card">
+            <div class="feature-icon icon-green">03</div>
+            <h3>Run small experiments</h3>
+            <p>
+                Use interviews and low-cost tests before
+                investing heavily.
+            </p>
+        </article>
+    </div>
+</section>
+
+<section class="cta-section">
+    <div>
+        <span class="eyebrow">YOUR IDEA DESERVES A REAL TEST</span>
+        <h2>Ready to take the first step?</h2>
+        <p>
+            Start with what you know.
+            Discover what you still need to learn.
+        </p>
+    </div>
+
+    <a class="button" href="{{ url_for('analyze') if current_user.is_authenticated else url_for('register') }}">
+        {{ 'Start validating' if current_user.is_authenticated else 'Create an account' }}
+        <span aria-hidden="true">→</span>
+    </a>
+</section>
+
+{% if recent_ideas %}
+<section class="section recent-section">
+    <div class="section-heading">
+        <span class="eyebrow">YOUR WORKSPACE</span>
+        <h2>Recently explored ideas</h2>
+    </div>
+
+    <div class="recent-list">
+        {% for idea in recent_ideas %}
+        <a class="recent-item"
+           href="{{ url_for('results', idea_id=idea.id) }}">
+            <div>
+                <strong>{{ idea.name }}</strong>
+                <p>{{ idea.target_customer }}</p>
+            </div>
+            <span aria-hidden="true">→</span>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+{% endblock %}

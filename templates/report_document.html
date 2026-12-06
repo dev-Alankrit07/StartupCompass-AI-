@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>{{ report.title }} | {{ report.idea_name }}</title>
+    <style>
+        :root {
+            color-scheme: light;
+            --ink: #20263a;
+            --muted: #687184;
+            --line: #dfe3ee;
+            --purple: #5145cd;
+            --blue: #3976d2;
+            --paper: #fff;
+            --wash: #f6f7fc;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            background: var(--wash);
+            color: var(--ink);
+            font: 15px/1.65 Inter, "Segoe UI", Arial, sans-serif;
+        }
+        .report-document {
+            width: min(920px, calc(100% - 36px));
+            margin: 32px auto;
+            padding: clamp(28px, 6vw, 72px);
+            background: var(--paper);
+            border: 1px solid var(--line);
+            box-shadow: 0 12px 44px rgba(24, 32, 51, .08);
+        }
+        .report-brand {
+            color: var(--purple);
+            font-size: 13px;
+            font-weight: 800;
+            letter-spacing: .11em;
+            text-transform: uppercase;
+        }
+        h1 {
+            margin: 14px 0 6px;
+            color: #24205d;
+            font-size: clamp(30px, 5vw, 44px);
+            line-height: 1.16;
+            letter-spacing: -.04em;
+        }
+        .report-idea { margin: 0; color: var(--blue); font-size: 23px; }
+        .report-date { margin: 12px 0 0; color: var(--muted); }
+        .report-disclaimer {
+            margin: 28px 0;
+            padding: 15px 18px;
+            border-left: 4px solid var(--purple);
+            background: #f5f4ff;
+            color: #41465b;
+        }
+        .report-toc {
+            margin: 28px 0 40px;
+            padding: 22px 25px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: #fbfcff;
+        }
+        .report-toc h2 { margin: 0 0 10px; font-size: 18px; }
+        .report-toc ol { margin: 0; padding-left: 22px; }
+        .report-toc a { color: var(--purple); text-decoration: none; }
+        .report-section {
+            margin-top: 34px;
+            padding-top: 25px;
+            border-top: 1px solid var(--line);
+            scroll-margin-top: 20px;
+        }
+        .report-section h2 {
+            margin: 0 0 16px;
+            color: #29245f;
+            font-size: 23px;
+            line-height: 1.3;
+        }
+        .report-section h3 { margin: 22px 0 9px; color: var(--purple); font-size: 16px; }
+        .report-section p { margin: 0 0 12px; overflow-wrap: anywhere; }
+        .report-fields {
+            display: grid;
+            grid-template-columns: minmax(150px, .35fr) minmax(0, 1fr);
+            margin: 15px 0;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .report-field { display: contents; }
+        .report-field dt, .report-field dd {
+            margin: 0;
+            padding: 10px 13px;
+            border-bottom: 1px solid var(--line);
+            overflow-wrap: anywhere;
+            white-space: pre-wrap;
+        }
+        .report-field:last-child dt, .report-field:last-child dd { border-bottom: 0; }
+        .report-field dt { background: #f8f8fc; color: #50586c; font-weight: 700; }
+        .report-field dd { background: #fff; }
+        .report-table-wrap { width: 100%; margin: 14px 0 20px; overflow-x: auto; }
+        .report-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        .report-table th, .report-table td {
+            padding: 9px 10px;
+            border: 1px solid var(--line);
+            text-align: left;
+            vertical-align: top;
+            overflow-wrap: anywhere;
+            white-space: pre-wrap;
+        }
+        .report-table th { background: #f0efff; color: #322b83; }
+        .report-table tr:nth-child(even) td { background: #fafbfe; }
+        .report-list { padding-left: 22px; }
+        .report-list li { margin: 0 0 8px; overflow-wrap: anywhere; white-space: pre-wrap; }
+        .report-coverage {
+            margin: 20px 0;
+            padding: 12px 15px;
+            border: 1px solid #e4dca9;
+            border-radius: 8px;
+            background: #fffbee;
+            color: #625520;
+        }
+        @media (max-width: 600px) {
+            .report-document { width: 100%; margin: 0; padding: 24px 18px; border: 0; box-shadow: none; }
+            .report-fields { grid-template-columns: 1fr; }
+            .report-field dt { border-bottom: 0; }
+            .report-field:last-child dt { border-bottom: 0; }
+        }
+        @media print {
+            @page { margin: 18mm 16mm; }
+            body { background: #fff; font-size: 10pt; }
+            .report-document { width: auto; margin: 0; padding: 0; border: 0; box-shadow: none; }
+            .report-section { break-inside: auto; }
+            .report-fields, .report-table tr, .report-list li { break-inside: avoid; }
+            .report-table-wrap { overflow: visible; }
+            a { color: inherit; text-decoration: none; }
+        }
+    </style>
+</head>
+<body>
+<main class="report-document">
+    <header class="report-cover">
+        <div class="report-brand">StartupCompass AI · From Idea to Evidence</div>
+        <h1>{{ report.title }}</h1>
+        <p class="report-idea">{{ report.idea_name }}</p>
+        <p class="report-date">Generated {{ report.generated_at }}</p>
+        <p class="report-disclaimer">{{ report.disclaimer }}</p>
+    </header>
+
+    {% if report.sections|length > 1 %}
+    <nav class="report-toc" aria-label="Included report sections">
+        <h2>Contents</h2>
+        <ol>
+            {% for section in report.sections %}
+            <li><a href="#report-section-{{ loop.index }}">{{ section.title }}</a></li>
+            {% endfor %}
+        </ol>
+    </nav>
+    {% endif %}
+
+    {% if report.coverage_notes %}
+    <aside class="report-coverage" aria-label="Report coverage notes">
+        {% for note in report.coverage_notes %}<p>{{ note }}</p>{% endfor %}
+    </aside>
+    {% endif %}
+
+    {% for section in report.sections %}
+    <section class="report-section" id="report-section-{{ loop.index }}">
+        <h2>{{ section.title }}</h2>
+        {% for paragraph in section.paragraphs %}
+        <p>{{ paragraph }}</p>
+        {% endfor %}
+        {% if section.fields %}
+        <dl class="report-fields">
+            {% for field in section.fields %}
+            <div class="report-field">
+                <dt>{{ field.label }}</dt>
+                <dd>{{ field.value }}</dd>
+            </div>
+            {% endfor %}
+        </dl>
+        {% endif %}
+        {% for item_list in section.lists %}
+            {% if item_list["items"] %}
+            <h3>{{ item_list.title }}</h3>
+            <ul class="report-list">
+                {% for item in item_list["items"] %}<li>{{ item }}</li>{% endfor %}
+            </ul>
+            {% endif %}
+        {% endfor %}
+        {% for table in section.tables %}
+            {% if table.rows %}
+            <h3>{{ table.title }}</h3>
+            <div class="report-table-wrap">
+                <table class="report-table">
+                    <thead><tr>{% for header in table.headers %}<th scope="col">{{ header }}</th>{% endfor %}</tr></thead>
+                    <tbody>
+                    {% for row in table.rows %}
+                        <tr>{% for cell in row %}<td>{{ cell }}</td>{% endfor %}</tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% endif %}
+        {% endfor %}
+    </section>
+    {% endfor %}
+</main>
+</body>
+</html>

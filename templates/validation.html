@@ -1,0 +1,302 @@
+{% extends "base.html" %}
+
+{% block title %}Customer Validation Studio | StartupCompass AI{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/validation.css') }}">
+{% endblock %}
+
+{% block page_js %}
+<script src="{{ url_for('static', filename='js/validation.js') }}" defer></script>
+{% endblock %}
+
+{% block content %}
+<section class="validation-page">
+    <header class="validation-header">
+        <div>
+            <span class="eyebrow">CUSTOMER VALIDATION WORKSPACE</span>
+            <h1>Learn from customers.<br><span class="gradient-text">Test before you build.</span></h1>
+            <p>Prepare interviews, shape a short survey, plan low-cost experiments, and keep notes and outcomes with each saved startup idea.</p>
+        </div>
+        <div class="studio-note">
+            <span class="studio-note-icon" aria-hidden="true">✓</span>
+            <p><strong>Local and transparent</strong><br>Prompts are tailored from your saved idea using local rules. No external AI or live market research is used.</p>
+        </div>
+    </header>
+
+    {% if not ideas %}
+    <section class="validation-empty">
+        <div class="empty-icon" aria-hidden="true">✦</div>
+        <h2>Save an idea to begin validation</h2>
+        <p>The studio builds interview questions and experiments from an idea in your workspace.</p>
+        <a class="button" href="{{ url_for('analyze') }}">Analyze your first idea <span aria-hidden="true">→</span></a>
+    </section>
+    {% else %}
+    <section class="idea-picker">
+        <form method="get" action="{{ url_for('validation_studio') }}" id="ideaPicker">
+            <label for="ideaSelect">Choose a saved startup idea</label>
+            <div class="idea-picker-row">
+                <select name="idea_id" id="ideaSelect">
+                    {% for saved_idea in ideas %}
+                    <option value="{{ saved_idea.id }}"
+                            {% if saved_idea.id == idea.id %}selected{% endif %}>
+                        {{ saved_idea.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+                <button class="button button-secondary" type="submit">Open idea</button>
+                <a class="button button-secondary"
+                   href="{{ url_for('results', idea_id=idea.id) }}">View assessment</a>
+                <a class="button button-secondary"
+                   href="{{ url_for('evidence_loop', idea_id=idea.id) }}">Evidence-to-Action Loop</a>
+            </div>
+        </form>
+        <p class="selected-idea-context"><strong>{{ idea.target_customer }}</strong> — {{ idea.problem|truncate(190, true, '...') }}</p>
+    </section>
+
+    <section class="kit-save-panel">
+        <div>
+            <span class="eyebrow">YOUR VALIDATION PLAN</span>
+            <h2>{% if plan %}Saved plan{% else %}A tailored first draft{% endif %}</h2>
+            <p>{% if plan %}Your generated interview guide, survey, and experiments are saved with this idea.{% else %}Save this guide to create a durable plan and track the suggested experiments below.{% endif %}</p>
+        </div>
+        <form method="post" action="{{ url_for('validation_studio', idea_id=idea.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="idea_id" value="{{ idea.id }}">
+            <input type="hidden" name="action" value="save_plan">
+            <button class="button" type="submit">{% if plan %}Refresh saved plan{% else %}Save validation plan{% endif %}</button>
+        </form>
+    </section>
+
+    <section class="studio-section" aria-labelledby="interview-title">
+        <header class="studio-section-heading">
+            <div>
+                <span class="eyebrow">01 · CUSTOMER INTERVIEWS</span>
+                <h2 id="interview-title">A conversation guide for {{ idea.name }}</h2>
+                <p>Open questions are based on your stated problem and audience. Ask about past behavior, not whether someone likes your idea.</p>
+            </div>
+            <button class="button button-secondary copy-button"
+                    type="button" data-copy-target="interviewCopy"
+                    data-feedback="interviewFeedback">Copy interview guide</button>
+        </header>
+
+        <div class="interview-layout">
+            <div class="studio-card">
+                <div class="list-heading"><span class="step-chip">10</span><h3>Core interview questions</h3></div>
+                <ol class="interview-list" id="interviewCopy">
+                    {% for question in kit.interviews.questions %}
+                    <li>{{ question }}</li>
+                    {% endfor %}
+                </ol>
+            </div>
+            <aside class="studio-card followup-card">
+                <h3>Useful follow-ups</h3>
+                <p class="specific-followup">{{ kit.interviews.alternatives_follow_up }}</p>
+                <p class="specific-followup">{{ kit.interviews.spending_follow_up }}</p>
+                <ul>
+                    {% for question in kit.interviews.follow_ups %}
+                    <li>{{ question }}</li>
+                    {% endfor %}
+                </ul>
+                <p class="bias-reminder"><strong>Stay neutral:</strong> Let the person finish. Do not describe your solution until you understand their current experience.</p>
+            </aside>
+        </div>
+        <p class="copy-feedback" id="interviewFeedback" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="studio-section" aria-labelledby="survey-title">
+        <header class="studio-section-heading">
+            <div>
+                <span class="eyebrow">02 · SURVEY BUILDER</span>
+                <h2 id="survey-title">A short survey draft</h2>
+                <p>This survey asks about frequency, current alternatives, recent spending, and what evidence someone needs before paying.</p>
+            </div>
+            <div class="survey-actions">
+                <button class="button button-secondary"
+                        type="button" id="toggleSurveyPreview"
+                        aria-pressed="false">Preview survey</button>
+                <button class="button button-secondary copy-button"
+                        type="button" data-copy-target="surveyCopy"
+                        data-feedback="surveyFeedback">Copy survey</button>
+                <button class="button button-secondary"
+                        type="button" id="printSurvey">Print survey</button>
+            </div>
+        </header>
+
+        <div class="studio-card survey-builder" id="surveyCopy">
+            <ol class="survey-question-list">
+                {% for question in kit.survey %}
+                <li class="survey-question">
+                    <div class="survey-question-heading">
+                        <span class="question-type">{{ 'Choose one' if question.type == 'multiple_choice' else 'Short answer' }}</span>
+                        <h3>{{ question.question }}</h3>
+                    </div>
+                    {% if question.type == 'multiple_choice' %}
+                    <ul class="choice-list">
+                        {% for choice in question.choices %}
+                        <li><span class="choice-circle" aria-hidden="true"></span>{{ choice }}</li>
+                        {% endfor %}
+                    </ul>
+                    {% else %}
+                    <div class="answer-line">{{ question.placeholder }}</div>
+                    {% endif %}
+                </li>
+                {% endfor %}
+            </ol>
+            <p class="survey-consent">Participation should be voluntary. Avoid collecting names or sensitive personal details unless necessary and handled appropriately.</p>
+        </div>
+
+        <div class="studio-card survey-preview" id="surveyPreview" hidden>
+            <form id="surveyPreviewForm">
+                {% for question in kit.survey %}
+                <fieldset class="preview-question">
+                    {% set question_number = loop.index %}
+                    <legend>{{ question.question }}</legend>
+                    {% if question.type == 'multiple_choice' %}
+                    {% for choice in question.choices %}
+                    <label class="preview-choice">
+                        <input type="radio" name="preview_{{ question_number }}" value="{{ choice }}">
+                        <span>{{ choice }}</span>
+                    </label>
+                    {% endfor %}
+                    {% else %}
+                    <textarea maxlength="500" placeholder="{{ question.placeholder }}"></textarea>
+                    {% endif %}
+                </fieldset>
+                {% endfor %}
+                <p class="preview-notice">Preview only: answers are not submitted or stored by this page.</p>
+            </form>
+        </div>
+        <p class="copy-feedback" id="surveyFeedback" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="studio-section" aria-labelledby="experiment-title">
+        <header class="studio-section-heading">
+            <div>
+                <span class="eyebrow">03 · VALIDATION EXPERIMENTS</span>
+                <h2 id="experiment-title">Five ways to learn at low cost</h2>
+                <p>Time, cost, sample sizes, and success criteria are practical suggestions, not verified benchmarks or guarantees.</p>
+            </div>
+        </header>
+        <div class="experiment-planner">
+            {% for experiment in kit.experiments %}
+            <article class="experiment-plan-card">
+                <div class="experiment-plan-header">
+                    <span class="experiment-number">{{ '%02d'|format(loop.index) }}</span>
+                    <div><h3>{{ experiment.title }}</h3><p>{{ experiment.objective }}</p></div>
+                </div>
+                <dl class="experiment-meta">
+                    <div><dt>Suggested time</dt><dd>{{ experiment.time }}</dd></div>
+                    <div><dt>Relative cost</dt><dd>{{ experiment.cost }}</dd></div>
+                    <div><dt>Evidence to collect</dt><dd>{{ experiment.evidence }}</dd></div>
+                    <div><dt>Suggested success criterion</dt><dd>{{ experiment.criterion }}</dd></div>
+                </dl>
+                <p class="experiment-instructions"><strong>How to run it:</strong> {{ experiment.instructions }}</p>
+                {% if plan %}
+                {% set activity = activities|selectattr('source_key', 'equalto', 'experiment-' ~ loop.index)|first %}
+                {% if activity %}
+                <p class="linked-status">Tracking status: <span class="status-pill status-{{ activity.status|lower|replace(' ', '-') }}">{{ activity.status }}</span></p>
+                {% endif %}
+                {% endif %}
+            </article>
+            {% endfor %}
+        </div>
+        <p class="suggestion-note">{{ kit.method_note }}</p>
+    </section>
+
+    {% if plan %}
+    <section class="studio-section activity-section" aria-labelledby="activity-title">
+        <header class="studio-section-heading">
+            <div>
+                <span class="eyebrow">04 · VALIDATION LOG</span>
+                <h2 id="activity-title">Record notes and experiment outcomes</h2>
+                <p>Keep observations grounded in what participants did or said. Avoid saving unnecessary personal information.</p>
+            </div>
+        </header>
+
+        <form class="activity-entry-card" method="post"
+              action="{{ url_for('validation_studio', idea_id=idea.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="idea_id" value="{{ idea.id }}">
+            <input type="hidden" name="action" value="add_activity">
+            <div class="activity-entry-grid">
+                <div>
+                    <label for="activityType">Record type</label>
+                    <select id="activityType" name="activity_type" required>
+                        <option value="interview">Customer interview note</option>
+                        <option value="survey">Survey finding</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="activityTitle">Short title</label>
+                    <input type="text" id="activityTitle" name="title"
+                           maxlength="160" required
+                           placeholder="e.g. Interview with a campus project lead">
+                </div>
+            </div>
+            <label for="activityDetails">Notes or finding <span class="optional-label">(optional)</span></label>
+            <textarea id="activityDetails" name="details" maxlength="4000"
+                      placeholder="Record the participant's situation, what they currently do, and useful evidence. Do not include sensitive personal details."></textarea>
+            <button class="button" type="submit">Save activity note</button>
+        </form>
+
+        <div class="activity-list">
+            {% for activity in activities %}
+            <article class="activity-card">
+                <header class="activity-card-header">
+                    <div>
+                        <span class="activity-type">{{ activity.activity_type|replace('_', ' ')|title }}</span>
+                        <h3>{{ activity.title }}</h3>
+                        <p class="activity-date">Updated {{ activity.updated_at.strftime('%d %b %Y, %H:%M') }}</p>
+                    </div>
+                    <span class="status-pill status-{{ activity.status|lower|replace(' ', '-') }}">{{ activity.status }}</span>
+                </header>
+                {% if activity.details %}
+                <p class="activity-description">{{ activity.details }}</p>
+                {% endif %}
+                <form class="activity-update-form" method="post"
+                      action="{{ url_for('validation_studio', idea_id=idea.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="idea_id" value="{{ idea.id }}">
+                    <input type="hidden" name="action" value="update_activity">
+                    <input type="hidden" name="activity_id" value="{{ activity.id }}">
+                    <div>
+                        <label for="status-{{ activity.id }}">Status</label>
+                        <select id="status-{{ activity.id }}" name="status" required>
+                            {% for status in ['Not Started', 'In Progress', 'Completed'] %}
+                            <option value="{{ status }}" {% if activity.status == status %}selected{% endif %}>{{ status }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div>
+                        <label for="observations-{{ activity.id }}">Observations</label>
+                        <textarea id="observations-{{ activity.id }}" name="observations"
+                                  maxlength="4000"
+                                  placeholder="What did you observe?">{{ activity.observations }}</textarea>
+                    </div>
+                    <div>
+                        <label for="outcome-{{ activity.id }}">Outcome</label>
+                        <textarea id="outcome-{{ activity.id }}" name="outcome"
+                                  maxlength="2000"
+                                  placeholder="What did you learn or decide?">{{ activity.outcome }}</textarea>
+                    </div>
+                    <button class="button button-secondary" type="submit">Save progress</button>
+                </form>
+            </article>
+            {% else %}
+            <div class="validation-empty compact-empty">
+                <h3>No activities recorded yet</h3>
+                <p>Save the plan to track the five suggested experiments, or add an interview note or survey finding above.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% else %}
+    <section class="studio-section">
+        <div class="save-prompt"><strong>Save this plan to start tracking.</strong> Saving adds five experiment records to the validation log. Your existing idea and assessment remain unchanged.</div>
+    </section>
+    {% endif %}
+    {% endif %}
+</section>
+{% endblock %}

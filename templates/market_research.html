@@ -1,0 +1,393 @@
+{% extends "base.html" %}
+
+{% block title %}Market Research &amp; Opportunity | StartupCompass AI{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/market_research.css') }}">
+{% endblock %}
+
+{% block page_js %}
+<script src="{{ url_for('static', filename='js/market_research.js') }}" defer></script>
+{% endblock %}
+
+{% block content %}
+<section class="market-page">
+    <header class="market-hero">
+        <div>
+            <span class="eyebrow">MARKET RESEARCH &amp; OPPORTUNITY</span>
+            <h1>Research the market.<br><span class="gradient-text">Make assumptions visible.</span></h1>
+            <p>Record customer segments, evidence, market-size assumptions, and open questions for a saved startup idea.</p>
+        </div>
+        <aside class="market-integrity" aria-label="Research integrity">
+            <strong>Evidence before estimates</strong>
+            <p>No market data is fetched or verified here. Calculations use only your inputs; independently verify every source and assumption.</p>
+        </aside>
+    </header>
+
+    {% if not idea %}
+    <section class="market-empty">
+        <span class="empty-symbol" aria-hidden="true">↗</span>
+        <h2>Start with a saved startup idea</h2>
+        <p>Market research records are attached to an idea so your profiles, sizing assumptions, and findings stay together.</p>
+        <a class="button" href="{{ url_for('analyze') }}">Analyze an idea <span aria-hidden="true">→</span></a>
+    </section>
+    {% else %}
+    <section class="market-idea-context">
+        <div>
+            <span class="eyebrow">CURRENT IDEA</span>
+            <h2>{{ idea.name }}</h2>
+            <p><strong>Target customer:</strong> {{ idea.target_customer }}</p>
+        </div>
+        <div class="context-links">
+            <a class="button button-secondary button-small"
+               href="{{ url_for('results', idea_id=idea.id) }}">View assessment</a>
+            <a class="button button-secondary button-small"
+               href="{{ url_for('competitor_intelligence', idea_id=idea.id) }}">Competitor Intelligence</a>
+        </div>
+    </section>
+
+    <section class="market-section" aria-labelledby="opportunity-title">
+        <header class="market-section-heading">
+            <div>
+                <span class="eyebrow">GUIDED OPPORTUNITY NOTES</span>
+                <h2 id="opportunity-title">Market opportunity analysis</h2>
+                <p>Save what you currently believe and what you still need to investigate. These notes are not market facts until supported by evidence.</p>
+            </div>
+        </header>
+        <form class="surface market-form" method="post"
+              action="{{ url_for('market_research', idea_id=idea.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="action" value="save_analysis">
+            <div class="market-form-grid">
+                {% set analysis_fields = [
+                    ('target_market', 'Target market description', 'Describe the geography, industry, and customer group you intend to serve.', 3000, true),
+                    ('customer_segments', 'Customer segments', 'List distinct groups that may have different needs or buying behavior.', 3000, false),
+                    ('problem_frequency', 'Problem frequency', 'How often do people encounter the problem? Record the basis for this estimate.', 2000, false),
+                    ('problem_severity', 'Problem severity', 'What happens when the problem is not solved? Include observed impact if known.', 2000, false),
+                    ('existing_alternatives', 'Existing alternatives', 'Include competitors, manual workarounds, and doing nothing.', 3000, false),
+                    ('potential_differentiators', 'Potential differentiators', 'What might make your approach meaningfully different? Treat these as hypotheses.', 3000, false),
+                    ('barriers_to_entry', 'Barriers to entry', 'Consider access, expertise, capital, regulation, switching costs, and distribution.', 3000, false),
+                    ('risks_uncertainties', 'Risks and uncertainties', 'List unverified claims, dependencies, and reasons the opportunity may be smaller.', 3000, false),
+                    ('next_research_steps', 'Recommended next research steps', 'Write specific questions, sources, or customer groups to investigate next.', 3000, false)
+                ] %}
+                {% for field, label, hint, limit, required in analysis_fields %}
+                <div class="market-field {% if field in ['target_market', 'customer_segments', 'risks_uncertainties', 'next_research_steps'] %}field-wide{% endif %}">
+                    <label for="analysis-{{ field }}">{{ label }}{% if required %} <span aria-hidden="true">*</span>{% endif %}</label>
+                    <textarea id="analysis-{{ field }}" name="{{ field }}" maxlength="{{ limit }}"
+                              {% if required %}required{% endif %}
+                              placeholder="{{ hint }}">{{ analysis_form.get(field, (analysis|attr(field)) if analysis else '') }}</textarea>
+                    <small>{{ hint }}</small>
+                </div>
+                {% endfor %}
+            </div>
+            <div class="form-actions">
+                <button class="button" type="submit">Save opportunity analysis</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="market-section sizing-section" aria-labelledby="sizing-title">
+        <header class="market-section-heading">
+            <div>
+                <span class="eyebrow">ASSUMPTION-DRIVEN CALCULATOR</span>
+                <h2 id="sizing-title">Estimate TAM, SAM, and SOM</h2>
+                <p>Enter your own assumptions. TAM is the total addressable market, SAM is the portion your offering can serve, and SOM is the portion you may realistically obtain.</p>
+            </div>
+        </header>
+        <div class="formula-guide">
+            <article><strong>TAM</strong><p>Total potential annual market spending for the defined market.</p></article>
+            <article><strong>SAM</strong><p>The part of TAM reachable by your product, geography, and business constraints.</p></article>
+            <article><strong>SOM</strong><p>The portion of SAM you estimate could be obtained in a stated period. This is an assumption, not a forecast.</p></article>
+        </div>
+
+        <div class="calculator-grid">
+            <form class="surface calculator-card" method="post"
+                  action="{{ url_for('market_research', idea_id=idea.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="action" value="calculate_bottom_up">
+                <div class="calculator-heading">
+                    <span class="calculator-icon" aria-hidden="true">01</span>
+                    <div><h3>Bottom-up estimate</h3><p>Build from potential customer count and annual spend.</p></div>
+                </div>
+                <div class="market-field">
+                    <label for="bottom-currency">Currency</label>
+                    <select id="bottom-currency" name="bottom_up_currency" required>
+                        {% for code in ['USD', 'INR', 'GBP', 'EUR', 'CAD', 'AUD'] %}
+                        <option value="{{ code }}" {% if sizing.get('bottom_up_currency', 'USD') == code %}selected{% endif %}>{{ code }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="market-field">
+                    <label for="bottom-customers">Potential customers in defined market</label>
+                    <input id="bottom-customers" name="bottom_up_customers" type="number" min="0" step="1" required
+                           value="{{ sizing.get('bottom_up_customers', '') }}" placeholder="e.g. 10000">
+                </div>
+                <div class="market-field">
+                    <label for="bottom-spend">Expected annual spend per customer</label>
+                    <input id="bottom-spend" name="bottom_up_annual_spend" type="number" min="0" step="any" required
+                           value="{{ sizing.get('bottom_up_annual_spend', '') }}" placeholder="e.g. 120">
+                </div>
+                <div class="market-field">
+                    <label for="bottom-serviceable">Serviceable share of TAM (%)</label>
+                    <input id="bottom-serviceable" name="bottom_up_serviceable_percentage" type="number" min="0" max="100" step="any" required
+                           value="{{ sizing.get('bottom_up_serviceable_percentage', '') }}" placeholder="e.g. 30">
+                </div>
+                <div class="market-field">
+                    <label for="bottom-obtainable">Obtainable share of SAM (%)</label>
+                    <input id="bottom-obtainable" name="bottom_up_obtainable_percentage" type="number" min="0" max="100" step="any" required
+                           value="{{ sizing.get('bottom_up_obtainable_percentage', '') }}" placeholder="e.g. 5">
+                </div>
+                <p class="formula-line"><strong>Formula:</strong> TAM = customers × annual spend; SAM = TAM × serviceable %; SOM = SAM × obtainable %.</p>
+                <button class="button" type="submit">Calculate and save bottom-up</button>
+            </form>
+
+            <form class="surface calculator-card" method="post"
+                  action="{{ url_for('market_research', idea_id=idea.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="action" value="calculate_top_down">
+                <div class="calculator-heading">
+                    <span class="calculator-icon" aria-hidden="true">02</span>
+                    <div><h3>Top-down estimate</h3><p>Start with a market size you sourced and apply explicit shares.</p></div>
+                </div>
+                <div class="market-field">
+                    <label for="top-currency">Currency</label>
+                    <select id="top-currency" name="top_down_currency" required>
+                        {% for code in ['USD', 'INR', 'GBP', 'EUR', 'CAD', 'AUD'] %}
+                        <option value="{{ code }}" {% if sizing.get('top_down_currency', 'USD') == code %}selected{% endif %}>{{ code }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="market-field">
+                    <label for="top-market-size">Entered total market size (TAM)</label>
+                    <input id="top-market-size" name="top_down_market_size" type="number" min="0" step="any" required
+                           value="{{ sizing.get('top_down_market_size', '') }}" placeholder="e.g. 5000000">
+                    <small>Record the source and definition for this number in your research notes.</small>
+                </div>
+                <div class="market-field">
+                    <label for="top-serviceable">Serviceable share of TAM (%)</label>
+                    <input id="top-serviceable" name="top_down_serviceable_percentage" type="number" min="0" max="100" step="any" required
+                           value="{{ sizing.get('top_down_serviceable_percentage', '') }}" placeholder="e.g. 20">
+                </div>
+                <div class="market-field">
+                    <label for="top-obtainable">Obtainable share of SAM (%)</label>
+                    <input id="top-obtainable" name="top_down_obtainable_percentage" type="number" min="0" max="100" step="any" required
+                           value="{{ sizing.get('top_down_obtainable_percentage', '') }}" placeholder="e.g. 4">
+                </div>
+                <p class="formula-line"><strong>Formula:</strong> TAM = entered market size; SAM = TAM × serviceable %; SOM = SAM × obtainable %.</p>
+                <button class="button" type="submit">Calculate and save top-down</button>
+            </form>
+        </div>
+
+        <p class="estimate-disclaimer"><strong>Estimate, not verified market data.</strong> These outputs are calculated from your inputs and are not market benchmarks, forecasts, or evidence of customer demand. Validate the population, spend, percentages, currency, and timeframe independently.</p>
+
+        {% if saved_calculations %}
+        <div class="calculation-results">
+            <h3>Saved calculation breakdown</h3>
+            {% for method_name, calculation in saved_calculations.items() %}
+            <article class="calculation-card">
+                <header>
+                    <h4>{{ 'Bottom-up' if method_name == 'bottom_up' else 'Top-down' }} estimate — {{ calculation.currency }}</h4>
+                    {% if sizing.get('sizing_method') == method_name %}<span class="saved-badge">Selected estimate</span>{% endif %}
+                </header>
+                <div class="market-size-values">
+                    {% for metric in ['tam', 'sam', 'som'] %}
+                    <div><span>{{ metric|upper }}</span><strong>{{ calculation.currency }} {{ '{:,.2f}'.format(calculation[metric]) }}</strong></div>
+                    {% endfor %}
+                </div>
+                <h5>Inputs and formulas</h5>
+                <ul class="formula-breakdown">
+                    {% for formula in calculation.formulas %}<li>{{ formula }}</li>{% endfor %}
+                </ul>
+                <p class="entered-inputs">
+                    {% if method_name == 'bottom_up' %}
+                    Inputs: {{ '{:,.0f}'.format(calculation.inputs.potential_customers) }} customers × {{ calculation.currency }} {{ '{:,.2f}'.format(calculation.inputs.annual_spend) }} annual spend; {{ calculation.inputs.serviceable_percentage }}% serviceable; {{ calculation.inputs.obtainable_percentage }}% obtainable.
+                    {% else %}
+                    Inputs: TAM {{ calculation.currency }} {{ '{:,.2f}'.format(calculation.inputs.market_size) }}; {{ calculation.inputs.serviceable_percentage }}% serviceable; {{ calculation.inputs.obtainable_percentage }}% obtainable.
+                    {% endif %}
+                </p>
+            </article>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </section>
+
+    <section class="market-section" aria-labelledby="persona-title">
+        <header class="market-section-heading">
+            <div>
+                <span class="eyebrow">CUSTOMER DISCOVERY</span>
+                <h2 id="persona-title">{{ 'Edit customer profile' if editing_persona else 'Target customer profiles' }}</h2>
+                <p>Profiles are hypotheses to guide research. Separate direct observations from assumptions.</p>
+            </div>
+        </header>
+        <form class="surface market-form" method="post"
+              action="{{ url_for('market_research', idea_id=idea.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="action" value="save_persona">
+            {% if editing_persona %}<input type="hidden" name="persona_id" value="{{ editing_persona.id }}">{% endif %}
+            {% set persona_fields = [
+                ('name', 'Persona name', 'e.g. Time-constrained student team lead', 150, true),
+                ('segment', 'Customer segment', 'Who is this person in the market?', 250, true),
+                ('demographics', 'Age range or demographics', 'Optional; include only if relevant to the problem.', 300, false),
+                ('location', 'Location or service area', 'City, region, country, or online service area.', 250, false),
+                ('needs_pain_points', 'Needs and pain points', 'What tasks, frustrations, or unmet needs have you observed?', 3000, false),
+                ('alternatives', 'Current alternatives', 'What does this person use or do today, including workarounds?', 2000, false),
+                ('buying_motivations', 'Buying motivations', 'What outcome might prompt action or spending?', 2000, false),
+                ('adoption_barriers', 'Barriers to adoption', 'What could prevent trying or switching?', 2000, false),
+                ('supporting_evidence', 'Evidence supporting this profile', 'Record interview observations, source, date, or mark it as an assumption.', 3000, false)
+            ] %}
+            <div class="market-form-grid">
+                {% for field, label, hint, limit, required in persona_fields %}
+                <div class="market-field {% if field in ['needs_pain_points', 'alternatives', 'supporting_evidence'] %}field-wide{% endif %}">
+                    <label for="persona-{{ field }}">{{ label }}{% if required %} <span aria-hidden="true">*</span>{% endif %}</label>
+                    {% if field in ['name', 'segment', 'demographics', 'location'] %}
+                    <input id="persona-{{ field }}" name="{{ field }}" maxlength="{{ limit }}"
+                           {% if required %}required{% endif %}
+                           value="{{ persona_form.get(field, (editing_persona|attr(field)) if editing_persona else '') }}"
+                           placeholder="{{ hint }}">
+                    {% else %}
+                    <textarea id="persona-{{ field }}" name="{{ field }}" maxlength="{{ limit }}"
+                              placeholder="{{ hint }}">{{ persona_form.get(field, (editing_persona|attr(field)) if editing_persona else '') }}</textarea>
+                    {% endif %}
+                    <small>{{ hint }}</small>
+                </div>
+                {% endfor %}
+            </div>
+            <div class="form-actions">
+                <button class="button" type="submit">{{ 'Save profile changes' if editing_persona else 'Save customer profile' }}</button>
+                {% if editing_persona %}<a class="button button-secondary" href="{{ url_for('market_research', idea_id=idea.id) }}">Cancel edit</a>{% endif %}
+            </div>
+        </form>
+
+        {% if personas %}
+        <div class="persona-grid">
+            {% for persona in personas %}
+            <article class="surface persona-card">
+                <header><div><span class="eyebrow">CUSTOMER PROFILE</span><h3>{{ persona.name }}</h3></div><span class="segment-tag">{{ persona.segment }}</span></header>
+                <dl class="persona-facts">
+                    <div><dt>Demographics</dt><dd>{{ persona.demographics or 'Not specified' }}</dd></div>
+                    <div><dt>Location / service area</dt><dd>{{ persona.location or 'Not specified' }}</dd></div>
+                    <div><dt>Needs and pain points</dt><dd>{{ persona.needs_pain_points or 'Not entered' }}</dd></div>
+                    <div><dt>Current alternatives</dt><dd>{{ persona.alternatives or 'Not entered' }}</dd></div>
+                    <div><dt>Buying motivations</dt><dd>{{ persona.buying_motivations or 'Not entered' }}</dd></div>
+                    <div><dt>Adoption barriers</dt><dd>{{ persona.adoption_barriers or 'Not entered' }}</dd></div>
+                    <div><dt>Supporting evidence</dt><dd>{{ persona.supporting_evidence or 'Not entered' }}</dd></div>
+                </dl>
+                <footer class="card-actions">
+                    <a class="button button-secondary button-small" href="{{ url_for('market_research', idea_id=idea.id, edit_persona=persona.id) }}">Edit</a>
+                    <button class="button button-danger button-small delete-confirm" type="submit" form="delete-persona-{{ persona.id }}">Delete</button>
+                </footer>
+            </article>
+            <form id="delete-persona-{{ persona.id }}" class="hidden-form" method="post" action="{{ url_for('market_research', idea_id=idea.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="action" value="delete_persona"><input type="hidden" name="persona_id" value="{{ persona.id }}">
+            </form>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-inline"><h3>No customer profiles saved</h3><p>Create a profile to make your interviews and market assumptions more specific.</p></div>
+        {% endif %}
+    </section>
+
+    <section class="market-section" aria-labelledby="assumptions-title">
+        <header class="market-section-heading">
+            <div>
+                <span class="eyebrow">EVIDENCE TRACKER</span>
+                <h2 id="assumptions-title">{{ 'Update business assumption' if editing_assumption else 'Opportunity and assumption tracker' }}</h2>
+                <p>Track confidence and evidence over time. A high-confidence belief is not validated until evidence supports it.</p>
+            </div>
+        </header>
+        <form class="surface market-form" method="post"
+              action="{{ url_for('market_research', idea_id=idea.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="action" value="save_assumption">
+            {% if editing_assumption %}<input type="hidden" name="assumption_id" value="{{ editing_assumption.id }}">{% endif %}
+            <div class="market-form-grid">
+                <div class="market-field field-wide">
+                    <label for="assumption-statement">Assumption statement <span aria-hidden="true">*</span></label>
+                    <input id="assumption-statement" name="statement" maxlength="500" required
+                           value="{{ assumption_form.get('statement', editing_assumption.statement if editing_assumption else '') }}"
+                           placeholder="e.g. Project teams experience teammate-finding problems before most deadlines">
+                </div>
+                {% for field, label, options in [
+                    ('importance', 'Importance', ['High', 'Medium', 'Low']),
+                    ('confidence', 'Current confidence', ['High', 'Medium', 'Low']),
+                    ('validation_status', 'Validation status', ['Untested', 'In Progress', 'Supported', 'Challenged'])
+                ] %}
+                <div class="market-field">
+                    <label for="assumption-{{ field }}">{{ label }}</label>
+                    <select id="assumption-{{ field }}" name="{{ field }}" required>
+                        {% for option in options %}
+                        <option value="{{ option }}" {% if assumption_form.get(field, (editing_assumption|attr(field)) if editing_assumption else ('High' if field == 'importance' else 'Low' if field == 'confidence' else 'Untested')) == option %}selected{% endif %}>{{ option }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                {% endfor %}
+                <div class="market-field">
+                    <label for="assumption-evidence">Evidence collected</label>
+                    <textarea id="assumption-evidence" name="evidence" maxlength="3000"
+                              placeholder="Record what was observed, by whom, and when.">{{ assumption_form.get('evidence', editing_assumption.evidence if editing_assumption else '') }}</textarea>
+                </div>
+                <div class="market-field">
+                    <label for="assumption-next-action">Next action</label>
+                    <textarea id="assumption-next-action" name="next_action" maxlength="2000"
+                              placeholder="What specific step will raise or challenge confidence?">{{ assumption_form.get('next_action', editing_assumption.next_action if editing_assumption else '') }}</textarea>
+                </div>
+            </div>
+            <div class="form-actions">
+                <button class="button" type="submit">{{ 'Update assumption' if editing_assumption else 'Add assumption' }}</button>
+                {% if editing_assumption %}<a class="button button-secondary" href="{{ url_for('market_research', idea_id=idea.id) }}">Cancel edit</a>{% endif %}
+            </div>
+        </form>
+
+        {% if assumptions %}
+        <div class="assumption-list">
+            {% for assumption in assumptions %}
+            <article class="surface assumption-card">
+                <div class="assumption-main">
+                    <h3>{{ assumption.statement }}</h3>
+                    <div class="assumption-tags">
+                        <span class="tag importance-{{ assumption.importance|lower }}">Importance: {{ assumption.importance }}</span>
+                        <span class="tag">Confidence: {{ assumption.confidence }}</span>
+                        <span class="tag status-{{ assumption.validation_status|lower|replace(' ', '-') }}">{{ assumption.validation_status }}</span>
+                    </div>
+                    <p><strong>Evidence:</strong> {{ assumption.evidence or 'No evidence recorded yet.' }}</p>
+                    <p><strong>Next action:</strong> {{ assumption.next_action or 'Not set' }}</p>
+                    <small>Updated {{ assumption.updated_at.strftime('%d %b %Y') }}</small>
+                </div>
+                <footer class="card-actions">
+                    <a class="button button-secondary button-small" href="{{ url_for('market_research', idea_id=idea.id, edit_assumption=assumption.id) }}">Edit</a>
+                    <button class="button button-danger button-small delete-confirm" type="submit" form="delete-assumption-{{ assumption.id }}">Remove</button>
+                </footer>
+            </article>
+            <form id="delete-assumption-{{ assumption.id }}" class="hidden-form" method="post" action="{{ url_for('market_research', idea_id=idea.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="action" value="delete_assumption"><input type="hidden" name="assumption_id" value="{{ assumption.id }}">
+            </form>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-inline"><h3>No assumptions tracked yet</h3><p>Add beliefs that could change your decision, then update their confidence as you collect evidence.</p></div>
+        {% endif %}
+    </section>
+
+    <section class="market-section recommendations-section" aria-labelledby="recommendations-title">
+        <header class="market-section-heading">
+            <div>
+                <span class="eyebrow">NEXT RESEARCH STEPS</span>
+                <h2 id="recommendations-title">Practical research recommendations</h2>
+                <p>Suggestions use the idea details entered above. They are not live research, citations, or verified sources.</p>
+            </div>
+        </header>
+        <div class="recommendation-grid">
+            {% for recommendation in recommendations %}
+            <article class="surface recommendation-card">
+                <span class="recommendation-number">{{ '%02d'|format(loop.index) }}</span>
+                <div><h3>{{ recommendation.title }}</h3><p>{{ recommendation.detail }}</p></div>
+            </article>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+</section>
+{% endblock %}

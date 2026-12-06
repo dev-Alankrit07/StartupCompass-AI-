@@ -1,0 +1,367 @@
+{% extends "base.html" %}
+
+{% block title %}Evidence Loop | {{ idea.name }} | StartupCompass AI{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/evidence.css') }}">
+{% endblock %}
+
+{% block content %}
+<main class="evidence-page">
+    <header class="evidence-header">
+        <div>
+            <span class="eyebrow">EVIDENCE-TO-ACTION LOOP</span>
+            <h1>Turn assumptions into <span class="gradient-text">next steps.</span></h1>
+            <p>For <strong>{{ idea.name }}</strong>, record what is still a hypothesis, design a small test, and log what actually happened.</p>
+        </div>
+        <a class="button button-secondary" href="{{ url_for('results', idea_id=idea.id) }}">Back to assessment</a>
+    </header>
+
+    <p class="evidence-disclaimer">Scores and recommendations are transparent planning aids. They do not prove demand or predict startup success. Only results you record are treated as experiment evidence.</p>
+
+    <section class="metric-grid" aria-label="Evidence loop progress">
+        <article class="metric-card"><strong>{{ metrics.assumptions }}</strong><span>Tracked assumptions</span></article>
+        <article class="metric-card"><strong>{{ metrics.untested }}</strong><span>Untested or testing</span></article>
+        <article class="metric-card"><strong>{{ metrics.planned_experiments }}</strong><span>Planned experiments</span></article>
+        <article class="metric-card"><strong>{{ metrics.completed_experiments }}</strong><span>Completed experiments</span></article>
+        <article class="metric-card"><strong>{{ metrics.evidence_records }}</strong><span>Evidence records</span></article>
+        <article class="metric-card"><strong>{{ metrics.supported }}</strong><span>Owner-marked supported</span></article>
+        <article class="metric-card"><strong>{{ metrics.rejected }}</strong><span>Owner-marked rejected</span></article>
+        <article class="metric-card"><strong>{{ metrics.inconclusive }}</strong><span>Inconclusive</span></article>
+    </section>
+    <p class="metric-note">{{ metrics.progress_note }}</p>
+
+    <section class="next-action-panel" aria-labelledby="next-action-title">
+        <div>
+            <span class="eyebrow">RECOMMENDED NEXT ACTION</span>
+            <h2 id="next-action-title">{{ recommendations[0].title }}</h2>
+            <p>{{ recommendations[0].detail }}</p>
+            <p class="recommendation-reason"><strong>Why this is next:</strong> {{ recommendations[0].reason }}</p>
+        </div>
+        <span class="priority-tag priority-{{ recommendations[0].priority|lower }}">{{ recommendations[0].priority }} priority</span>
+    </section>
+
+    <section class="evidence-section" aria-labelledby="assumption-title">
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">01 · ASSUMPTION TRACKER</span>
+                <h2 id="assumption-title">What needs to be true?</h2>
+                <p>Mark statements as supported or rejected only when you can cite evidence. Recommendations never change a status.</p>
+            </div>
+            {% if not assumptions %}
+            <form method="post" action="{{ url_for('evidence_loop', idea_id=idea.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="action" value="seed_assumptions">
+                <button class="button button-secondary" type="submit">Add suggested hypotheses</button>
+            </form>
+            {% endif %}
+        </div>
+
+        {% if assumptions %}
+        <div class="assumption-list">
+            {% for assumption in assumptions %}
+            <article class="record-card">
+                <header class="record-header">
+                    <div>
+                        <span class="category-label">{{ assumption_categories.get(assumption.category, 'Other') }} · {{ assumption.importance|title }} risk</span>
+                        <h3>{{ assumption.description }}</h3>
+                    </div>
+                    <span class="status-chip status-{{ assumption.status }}">{{ assumption.status|title }}</span>
+                </header>
+                <form class="record-form" method="post" action="{{ url_for('evidence_loop', idea_id=idea.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="action" value="update_assumption">
+                    <input type="hidden" name="assumption_id" value="{{ assumption.id }}">
+                    <label>Assumption
+                        <input name="description" maxlength="500" required value="{{ assumption.description }}">
+                    </label>
+                    <div class="form-row">
+                        <label>Category
+                            <select name="category" required>
+                                {% for key, label in assumption_categories.items() %}
+                                <option value="{{ key }}" {% if assumption.category == key %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </label>
+                        <label>Risk importance
+                            <select name="importance" required>
+                                {% for level in importance_levels|sort %}
+                                <option value="{{ level }}" {% if assumption.importance == level %}selected{% endif %}>{{ level|title }}</option>
+                                {% endfor %}
+                            </select>
+                        </label>
+                        <label>Status
+                            <select name="status" required>
+                                {% for status in assumption_statuses|sort %}
+                                <option value="{{ status }}" {% if assumption.status == status %}selected{% endif %}>{{ status|title }}</option>
+                                {% endfor %}
+                            </select>
+                        </label>
+                    </div>
+                    <label>Supporting evidence or reasoning
+                        <textarea name="evidence_summary" maxlength="4000" rows="2" placeholder="What did you observe? Include limits or uncertainty.">{{ assumption.evidence_summary }}</textarea>
+                    </label>
+                    {% if assumption.updated_at %}
+                    <p class="updated-note">Last updated {{ assumption.updated_at.strftime('%d %b %Y') }}</p>
+                    {% endif %}
+                    <button class="button button-secondary" type="submit">Save assumption</button>
+                </form>
+            </article>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <details class="form-details" {% if not assumptions %}open{% endif %}>
+            <summary>Add an assumption</summary>
+            <form class="record-form" method="post" action="{{ url_for('evidence_loop', idea_id=idea.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="action" value="create_assumption">
+                <label>Assumption to test
+                    <input name="description" maxlength="500" required value="{{ form_data.get('description', '') }}" placeholder="Customers will pay the proposed price for this outcome">
+                </label>
+                <div class="form-row">
+                    <label>Category
+                        <select name="category" required>
+                            {% for key, label in assumption_categories.items() %}
+                            <option value="{{ key }}" {% if form_data.get('category', 'demand') == key %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+                    <label>Risk importance
+                        <select name="importance" required>
+                            {% for level in importance_levels|sort %}
+                            <option value="{{ level }}" {% if form_data.get('importance', 'medium') == level %}selected{% endif %}>{{ level|title }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+                </div>
+                <button class="button" type="submit">Add untested assumption</button>
+            </form>
+        </details>
+    </section>
+
+    <section class="evidence-section" aria-labelledby="experiment-title">
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">02 · EXPERIMENT PLANNER</span>
+                <h2 id="experiment-title">Design a small, affordable test</h2>
+                <p>Link each experiment to an assumption. Define the target group and success criteria before running the test.</p>
+            </div>
+        </div>
+
+        <article class="suggestion-card">
+            <span class="eyebrow">DRAFT TEST · NOT CONDUCTED</span>
+            <h3>{{ suggested_experiment.title }}</h3>
+            <p><strong>For:</strong> {{ suggested_experiment.target_group }}</p>
+            <p><strong>Hypothesis:</strong> {{ suggested_experiment.hypothesis }}</p>
+            <p>{{ suggested_experiment.steps }}</p>
+            <p><strong>Learning criterion:</strong> {{ suggested_experiment.success_criteria }}</p>
+            <p><strong>Cost:</strong> {{ suggested_experiment.budget }}</p>
+            <p class="form-help">This is a suggested draft based on your submitted idea. It is not research, a completed experiment, or a benchmark.</p>
+        </article>
+
+        {% if assumptions %}
+        <details class="form-details" open>
+            <summary>Create an experiment</summary>
+            <form class="record-form experiment-form" method="post" action="{{ url_for('evidence_loop', idea_id=idea.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="action" value="create_experiment">
+                <label>Linked assumption
+                    <select name="assumption_id" required>
+                        {% for assumption in assumptions %}
+                        <option value="{{ assumption.id }}">{{ assumption.description|truncate(100, true, '...') }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+                <label>Experiment title
+                    <input name="title" maxlength="160" required value="{{ form_data.get('title', '') }}" placeholder="Show sample designs to potential customers">
+                </label>
+                <label>Hypothesis
+                    <input name="hypothesis" maxlength="1000" required value="{{ form_data.get('hypothesis', '') }}" placeholder="At least 3 of 5 target customers choose a design and request a quote">
+                </label>
+                <label>Target customer group
+                    <input name="target_group" maxlength="300" required value="{{ form_data.get('target_group', idea.target_customer) }}">
+                </label>
+                <div class="form-row">
+                    <label>Method
+                        <select name="method" required>
+                            {% for key, label in experiment_methods.items() %}
+                            <option value="{{ key }}" {% if form_data.get('method', 'interview') == key %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+                    <label>Expected budget (optional)
+                        <input type="number" name="expected_budget" min="0" max="9999999999.99" step="0.01" value="{{ form_data.get('expected_budget', '') }}">
+                    </label>
+                </div>
+                <div class="form-row">
+                    <label>Start date (optional)
+                        <input type="date" name="start_date" value="{{ form_data.get('start_date', '') }}">
+                    </label>
+                    <label>Target completion date (optional)
+                        <input type="date" name="target_completion_date" value="{{ form_data.get('target_completion_date', '') }}">
+                    </label>
+                </div>
+                <label>Steps
+                    <textarea name="steps" maxlength="4000" rows="3" required>{{ form_data.get('steps', '') }}</textarea>
+                </label>
+                <label>Success criteria
+                    <textarea name="success_criteria" maxlength="2000" rows="2" required>{{ form_data.get('success_criteria', '') }}</textarea>
+                </label>
+                <button class="button" type="submit">Save planned experiment</button>
+            </form>
+        </details>
+        {% else %}
+        <p class="empty-note">Add an assumption first so each experiment tests a specific uncertainty.</p>
+        {% endif %}
+
+        {% for experiment in experiments %}
+        <article class="experiment-card">
+            <header class="record-header">
+                <div>
+                    <span class="category-label">{{ experiment_methods.get(experiment.method, 'Other') }} · linked assumption: {{ experiment.assumption.description }}</span>
+                    <h3>{{ experiment.title }}</h3>
+                </div>
+                <span class="status-chip status-{{ experiment.status }}">{{ experiment.status|replace('_', ' ')|title }}</span>
+            </header>
+            <p class="hypothesis"><strong>Hypothesis:</strong> {{ experiment.hypothesis }}</p>
+            <form class="record-form" method="post" action="{{ url_for('evidence_loop', idea_id=idea.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="action" value="update_experiment">
+                <input type="hidden" name="experiment_id" value="{{ experiment.id }}">
+                <label>Linked assumption
+                    <select name="assumption_id" required>
+                        {% for assumption in assumptions %}
+                        <option value="{{ assumption.id }}" {% if experiment.assumption_id == assumption.id %}selected{% endif %}>{{ assumption.description|truncate(100, true, '...') }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+                <label>Title
+                    <input name="title" maxlength="160" required value="{{ experiment.title }}">
+                </label>
+                <label>Hypothesis
+                    <input name="hypothesis" maxlength="1000" required value="{{ experiment.hypothesis }}">
+                </label>
+                <label>Target customer group
+                    <input name="target_group" maxlength="300" required value="{{ experiment.target_group }}">
+                </label>
+                <div class="form-row">
+                    <label>Method
+                        <select name="method" required>
+                            {% for key, label in experiment_methods.items() %}
+                            <option value="{{ key }}" {% if experiment.method == key %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+                    <label>Status
+                        <select name="status" required>
+                            {% for status in experiment_statuses|sort %}
+                            <option value="{{ status }}" {% if experiment.status == status %}selected{% endif %}>{{ status|replace('_', ' ')|title }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+                    <label>Expected budget
+                        <input type="number" name="expected_budget" min="0" max="9999999999.99" step="0.01" value="{{ experiment.expected_budget if experiment.expected_budget is not none else '' }}">
+                    </label>
+                </div>
+                <div class="form-row">
+                    <label>Start date
+                        <input type="date" name="start_date" value="{{ experiment.start_date.isoformat() if experiment.start_date else '' }}">
+                    </label>
+                    <label>Target completion date
+                        <input type="date" name="target_completion_date" value="{{ experiment.target_completion_date.isoformat() if experiment.target_completion_date else '' }}">
+                    </label>
+                </div>
+                <label>Steps
+                    <textarea name="steps" maxlength="4000" rows="3" required>{{ experiment.steps }}</textarea>
+                </label>
+                <label>Success criteria
+                    <textarea name="success_criteria" maxlength="2000" rows="2" required>{{ experiment.success_criteria }}</textarea>
+                </label>
+                <button class="button button-secondary" type="submit">Update experiment</button>
+            </form>
+
+            <details class="form-details evidence-details" {% if experiment.evidence %}open{% endif %}>
+                <summary>{{ 'Update recorded evidence' if experiment.evidence else 'Record actual results' }}</summary>
+                {% set record = experiment.evidence %}
+                <form class="record-form" method="post" action="{{ url_for('evidence_loop', idea_id=idea.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="action" value="save_evidence">
+                    <input type="hidden" name="experiment_id" value="{{ experiment.id }}">
+                    <label>What did you actually do?
+                        <textarea name="actions_taken" maxlength="4000" rows="3" required>{{ record.actions_taken if record else '' }}</textarea>
+                    </label>
+                    <div class="form-row">
+                        <label>People contacted / participants
+                            <input type="number" name="participant_count" min="0" max="1000000" step="1" required value="{{ record.participant_count if record else '' }}">
+                        </label>
+                        <label>Actual expenses (optional)
+                            <input type="number" name="actual_expenses" min="0" max="9999999999.99" step="0.01" value="{{ record.actual_expenses if record and record.actual_expenses is not none else '' }}">
+                        </label>
+                        <label>Date recorded
+                            <input type="date" name="recorded_date" required value="{{ record.recorded_at.date().isoformat() if record else today }}">
+                        </label>
+                    </div>
+                    <label>Observations and actual results
+                        <textarea name="observations" maxlength="4000" rows="3" required>{{ record.observations if record else '' }}</textarea>
+                    </label>
+                    <label>Customer feedback (optional)
+                        <textarea name="customer_feedback" maxlength="3000" rows="2">{{ record.customer_feedback if record else '' }}</textarea>
+                    </label>
+                    <label>Conclusion based on the recorded results
+                        <select name="conclusion" required>
+                            {% for conclusion in evidence_conclusions|sort %}
+                            <option value="{{ conclusion }}" {% if record and record.conclusion == conclusion %}selected{% endif %}>{{ conclusion|title }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+                    <label>Supporting source URL (optional)
+                        <input type="url" name="source_url" maxlength="500" value="{{ record.source_url if record else '' }}" placeholder="https://example.com/research-note">
+                    </label>
+                    <p class="form-help">Saving these results marks this experiment complete and updates its linked assumption to your selected conclusion. The app does not judge whether the evidence is conclusive.</p>
+                    <button class="button" type="submit">Save evidence and conclusion</button>
+                </form>
+            </details>
+            {% if experiment.evidence %}
+            <p class="actual-vs-planned"><strong>Planned budget:</strong> {{ experiment.expected_budget if experiment.expected_budget is not none else 'Not recorded' }} · <strong>Actual expense:</strong> {{ experiment.evidence.actual_expenses if experiment.evidence.actual_expenses is not none else 'Not recorded' }}</p>
+            {% endif %}
+        </article>
+        {% else %}
+        <p class="empty-note">No experiments have been planned for this idea yet.</p>
+        {% endfor %}
+    </section>
+
+    <section class="evidence-section" aria-labelledby="timeline-title">
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">03 · LEARNING OVER TIME</span>
+                <h2 id="timeline-title">Evidence recorded in the last six months</h2>
+                <p>Bars count records by recorded date; they do not represent evidence strength.</p>
+            </div>
+        </div>
+        <div class="timeline" aria-label="Monthly evidence record counts">
+            {% for month in metrics.timeline %}
+            <div class="timeline-row">
+                <span>{{ month.label }}</span>
+                <div class="timeline-track" role="img" aria-label="{{ month.count }} evidence records">
+                    <span style="width: {{ month.width }}%"></span>
+                </div>
+                <strong>{{ month.count }}</strong>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <aside class="evidence-caution">
+        <h2>Interpret results carefully</h2>
+        <p>A small, self-selected, or biased sample can be useful for learning but is not proof of market demand. Record who participated, what they actually did, and what remains uncertain. Estimates and planned budgets are distinct from actual results.</p>
+        <div>
+            <a class="button button-secondary" href="{{ url_for('validation_studio', idea_id=idea.id) }}">Open Customer Validation Studio</a>
+            <a class="button button-secondary" href="{{ url_for('competitor_intelligence', idea_id=idea.id) }}">Review alternatives</a>
+            <a class="button button-secondary" href="{{ url_for('market_research', idea_id=idea.id) }}">Review market assumptions</a>
+            <a class="button button-secondary" href="{{ url_for('financial_planner', idea_id=idea.id) }}">Review financial estimates</a>
+            <a class="button button-secondary" href="{{ url_for('reports_center', idea_id=idea.id, report_type='evidence') }}">Export evidence report</a>
+        </div>
+    </aside>
+</main>
+{% endblock %}

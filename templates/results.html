@@ -1,0 +1,241 @@
+{% extends "base.html" %}
+
+{% block title %}Idea Assessment | StartupCompass AI{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/results.css') }}">
+{% endblock %}
+
+{% block page_js %}
+<script src="{{ url_for('static', filename='js/results.js') }}" defer></script>
+{% endblock %}
+
+{% block content %}
+<article class="results-page">
+    <header class="results-header">
+        <div>
+            <span class="eyebrow">STARTUP IDEA ASSESSMENT</span>
+            <h1>{{ idea.name }}</h1>
+            <p>{{ idea.description }}</p>
+        </div>
+        <span class="assessment-badge">Rule-based assessment</span>
+    </header>
+
+    <section class="score-panel" aria-labelledby="overall-score-title">
+        <div class="score-circle"
+             role="img"
+             aria-label="Evidence readiness checklist score: {{ assessment.score }} out of 100">
+            <div>
+                <div class="score-number">{{ assessment.score }}</div>
+                <div class="score-out-of">out of 100</div>
+            </div>
+        </div>
+
+        <div class="score-details">
+            <span class="eyebrow">DOCUMENTATION &amp; EVIDENCE READINESS</span>
+            <h2 id="overall-score-title">{{ assessment.label }}</h2>
+            <p>{{ assessment.summary }}</p>
+            <p class="assessment-disclaimer">{{ assessment.method_note }}</p>
+        </div>
+    </section>
+
+    <section class="evidence-next-panel" aria-labelledby="evidence-next-title">
+        <div>
+            <span class="eyebrow">EVIDENCE-TO-ACTION LOOP</span>
+            <h2 id="evidence-next-title">{{ evidence_recommendations[0].title }}</h2>
+            <p>{{ evidence_recommendations[0].detail }}</p>
+            <p class="evidence-next-reason"><strong>Why:</strong> {{ evidence_recommendations[0].reason }}</p>
+            {% if priority_assumptions %}
+            <h3>Highest-priority open assumptions</h3>
+            <ul>
+                {% for assumption in priority_assumptions %}
+                <li><strong>{{ assumption.importance|title }} risk · {{ assumption.status|title }}:</strong> {{ assumption.description }}</li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p>No open assumptions are tracked yet. Add hypotheses before treating this assessment as validation.</p>
+            {% endif %}
+        </div>
+        <a class="button" href="{{ url_for('evidence_loop', idea_id=idea.id) }}">Track assumptions and experiments</a>
+    </section>
+
+    <section class="section-block" aria-labelledby="category-heading">
+        <header class="section-heading">
+            <span class="eyebrow">SIX ASSESSMENT AREAS</span>
+            <h2 id="category-heading">Where the idea stands today</h2>
+            <p>Each score reflects the detail submitted for that category, not the likelihood of business success.</p>
+        </header>
+
+        <div class="category-grid">
+            {% for category in assessment.categories %}
+            <article class="category-card">
+                <div class="category-title-row">
+                    <h3>{{ category.title }}</h3>
+                    <span class="category-score">{{ category.score }}<small>/100</small></span>
+                </div>
+                <div class="score-track"
+                     role="progressbar"
+                     aria-label="{{ category.title }} score"
+                     aria-valuemin="0"
+                     aria-valuemax="100"
+                     aria-valuenow="{{ category.score }}">
+                    <span class="score-fill" style="width: {{ category.score }}%"></span>
+                </div>
+                <p class="category-explanation">{{ category.explanation }}</p>
+
+                <div class="category-detail">
+                    <h4>Information still needed</h4>
+                    {% if category.missing %}
+                    <ul>
+                        {% for item in category.missing %}
+                        <li>{{ item }}</li>
+                        {% endfor %}
+                    </ul>
+                    {% else %}
+                    <p>No major checklist gap identified. Verify these assumptions with customers.</p>
+                    {% endif %}
+                </div>
+
+                <div class="category-detail category-recommendations">
+                    <h4>Practical recommendations</h4>
+                    <ul>
+                        {% for recommendation in category.recommendations %}
+                        <li>
+                            <strong>{{ recommendation.title }}:</strong>
+                            {{ recommendation.detail }}
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+    </section>
+
+    <div class="results-grid section-block">
+        <section class="result-card" aria-labelledby="strengths-heading">
+            <span class="eyebrow">WHAT YOU HAVE</span>
+            <h2 id="strengths-heading">Three starting strengths</h2>
+            <ul class="insight-list">
+                {% for strength in assessment.strengths %}
+                <li>
+                    <span class="list-marker marker-success" aria-hidden="true">+</span>
+                    <div><strong>{{ strength.title }}</strong><p>{{ strength.detail }}</p></div>
+                </li>
+                {% endfor %}
+            </ul>
+        </section>
+
+        <section class="result-card" aria-labelledby="risks-heading">
+            <span class="eyebrow">WHAT TO INVESTIGATE</span>
+            <h2 id="risks-heading">Three important open questions</h2>
+            <ul class="insight-list">
+                {% for risk in assessment.risks %}
+                <li>
+                    <span class="list-marker marker-risk" aria-hidden="true">!</span>
+                    <div><strong>{{ risk.title }}</strong><p>{{ risk.detail }}</p></div>
+                </li>
+                {% endfor %}
+            </ul>
+        </section>
+    </div>
+
+    <section class="section-block" aria-labelledby="action-heading">
+        <header class="section-heading">
+            <span class="eyebrow">PRIORITIZED ACTION PLAN</span>
+            <h2 id="action-heading">Five practical next steps</h2>
+            <p>Start with the largest information gaps. Keep the steps small enough to complete and learn from.</p>
+        </header>
+
+        <ol class="action-list">
+            {% for step in assessment.action_plan %}
+            <li class="action-card">
+                <span class="action-number">{{ '%02d'|format(loop.index) }}</span>
+                <div class="action-content">
+                    <span class="priority-label">{{ step.priority }}</span>
+                    <h3>{{ step.title }}</h3>
+                    <p>{{ step.detail }}</p>
+                </div>
+            </li>
+            {% endfor %}
+        </ol>
+    </section>
+
+    <section class="section-block" aria-labelledby="interview-heading">
+        <header class="section-heading">
+            <span class="eyebrow">CUSTOMER DISCOVERY</span>
+            <h2 id="interview-heading">Questions for customer interviews</h2>
+            <p>Ask about past actions and real examples. Avoid pitching the idea or leading the person toward a yes.</p>
+        </header>
+        <ol class="question-list">
+            {% for question in assessment.interview_questions %}
+            <li>{{ question }}</li>
+            {% endfor %}
+        </ol>
+    </section>
+
+    <section class="section-block" aria-labelledby="experiment-heading">
+        <header class="section-heading">
+            <span class="eyebrow">LOW-COST VALIDATION</span>
+            <h2 id="experiment-heading">Experiments before you build</h2>
+            <p>These tests can reveal useful signals, but no single experiment proves demand on its own.</p>
+        </header>
+        <div class="experiment-grid">
+            {% for experiment in assessment.experiments %}
+            <article class="experiment-card">
+                <span class="experiment-number">{{ '%02d'|format(loop.index) }}</span>
+                <h3>{{ experiment.title }}</h3>
+                <p>{{ experiment.detail }}</p>
+            </article>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="section-block research-panel" aria-labelledby="competitor-heading">
+        <header class="section-heading">
+            <span class="eyebrow">COMPETITOR RESEARCH</span>
+            <h2 id="competitor-heading">Understand the alternatives</h2>
+            <p>No live competitor search is performed. Use current sources and customer conversations to verify what you find.</p>
+        </header>
+        <div class="research-list">
+            {% for suggestion in assessment.competitor_research %}
+            <article>
+                <span class="research-marker" aria-hidden="true">↗</span>
+                <div><h3>{{ suggestion.title }}</h3><p>{{ suggestion.detail }}</p></div>
+            </article>
+            {% endfor %}
+        </div>
+    </section>
+
+    <details class="submitted-details section-block">
+        <summary>Review the information you submitted</summary>
+        <div class="submitted-grid">
+            <section><h3>Target customers</h3><p>{{ idea.target_customer }}</p></section>
+            <section><h3>Problem</h3><p>{{ idea.problem }}</p></section>
+            <section><h3>Proposed solution</h3><p>{{ idea.solution }}</p></section>
+            <section><h3>Competitors or alternatives</h3><p>{{ idea.competitors or 'Not provided' }}</p></section>
+            <section><h3>Customer validation evidence</h3><p>{{ idea.validation_evidence or 'Not provided' }}</p></section>
+            <section><h3>Business model hypothesis</h3><p>{{ idea.business_model or 'Not provided' }}</p></section>
+        </div>
+    </details>
+
+    <nav class="results-actions" aria-label="Assessment actions">
+        <a class="button" href="{{ url_for('analyze') }}">Assess another idea <span aria-hidden="true">→</span></a>
+        <a class="button button-secondary" href="{{ url_for('dashboard') }}">Back to dashboard</a>
+        <a class="button button-secondary"
+           href="{{ url_for('validation_studio', idea_id=idea.id) }}">Open Validation Studio</a>
+        <a class="button button-secondary"
+           href="{{ url_for('competitor_intelligence', idea_id=idea.id) }}">Competitor Intelligence</a>
+        <a class="button button-secondary"
+           href="{{ url_for('market_research', idea_id=idea.id) }}">Market Research</a>
+        <a class="button button-secondary"
+           href="{{ url_for('financial_planner', idea_id=idea.id) }}">Business Model &amp; Financial Planner</a>
+        <a class="button button-secondary"
+           href="{{ url_for('ai_mentor', idea_id=idea.id) }}">Ask AI Startup Mentor</a>
+        <a class="button button-secondary"
+           href="{{ url_for('reports_center', idea_id=idea.id) }}">Create a report</a>
+        <button class="button button-secondary" id="printResults" type="button">Print assessment</button>
+    </nav>
+</article>
+{% endblock %}

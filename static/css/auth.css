@@ -1,0 +1,180 @@
+.auth-page,
+.account-page {
+    width: min(960px, 90%);
+    margin: 56px auto 72px;
+}
+
+.auth-page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(340px, 430px);
+    align-items: center;
+    gap: 50px;
+}
+
+.auth-intro h1,
+.account-header h1 {
+    margin: 8px 0 12px;
+    font-size: clamp(32px, 5vw, 48px);
+    line-height: 1.15;
+    letter-spacing: -1.8px;
+}
+
+.auth-intro p,
+.account-header p {
+    color: var(--muted);
+}
+
+.auth-card {
+    padding: 26px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: var(--shadow);
+}
+
+.auth-card h2 {
+    margin: 0 0 20px;
+    font-size: 21px;
+}
+
+.auth-card label {
+    display: block;
+    margin: 14px 0 7px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.auth-card input:not([type="hidden"]) {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: #fff;
+    color: var(--text);
+}
+
+.auth-card input:focus-visible {
+    outline: 3px solid rgba(108, 92, 231, 0.22);
+    border-color: var(--primary);
+}
+
+.auth-card small {
+    display: block;
+    margin-top: 7px;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.password-input {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.password-input input {
+    padding-right: 68px !important;
+}
+
+.password-toggle {
+    position: absolute;
+    right: 8px;
+    padding: 6px 8px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--primary-dark);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.password-toggle:hover {
+    background: #f1efff;
+}
+
+.auth-submit {
+    width: 100%;
+    margin-top: 22px;
+}
+
+.auth-switch {
+    margin: 18px 0 0;
+    color: var(--muted);
+    font-size: 13px;
+    text-align: center;
+}
+
+.auth-switch a {
+    color: var(--primary-dark);
+    font-weight: 700;
+}
+
+.account-header {
+    margin-bottom: 24px;
+}
+
+.account-header h1 {
+    font-size: 38px;
+}
+
+.account-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.account-card > p {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.account-card form {
+    display: grid;
+    align-items: start;
+}
+
+.account-card form > .button {
+    margin-top: 18px;
+    justify-self: start;
+}
+
+.account-danger {
+    grid-column: 1 / -1;
+    border-color: #f0cbd0;
+}
+
+.account-danger h2 {
+    color: var(--danger);
+}
+
+.danger-button {
+    background: var(--danger);
+    border-color: var(--danger);
+}
+
+.danger-button:hover {
+    background: #a52c3d;
+}
+
+@media (max-width: 760px) {
+    .auth-page {
+        grid-template-columns: 1fr;
+        gap: 22px;
+        width: min(500px, 92%);
+        margin-top: 34px;
+    }
+
+    .account-page {
+        width: min(600px, 92%);
+        margin-top: 34px;
+    }
+
+    .account-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .account-danger {
+        grid-column: auto;
+    }
+}

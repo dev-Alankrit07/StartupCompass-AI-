@@ -1,0 +1,141 @@
+
+{% extends "base.html" %}
+
+{% block title %}Dashboard | StartupCompass AI{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/dashboard.css') }}">
+{% endblock %}
+
+{% block page_js %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}" defer></script>
+{% endblock %}
+
+{% block content %}
+<section class="dashboard-page">
+    <header class="dashboard-header">
+        <div>
+            <span class="eyebrow">YOUR WORKSPACE</span>
+            <h1>Your startup <span class="gradient-text">dashboard.</span></h1>
+            <p>
+                Keep track of the ideas you've explored. Review your
+                assessments and decide what evidence to collect next.
+            </p>
+        </div>
+
+        <div class="dashboard-count">
+            <strong>{{ ideas|length }}</strong>
+            <span>{{ 'idea' if ideas|length == 1 else 'ideas' }} explored</span>
+        </div>
+    </header>
+
+    <div class="dashboard-section-title">
+        <h2>Your ideas</h2>
+        <div>
+            <a class="button button-secondary button-small"
+               href="{{ url_for('competitor_intelligence') }}">Competitor Intelligence</a>
+            <a class="button button-secondary button-small"
+               href="{{ url_for('validation_studio') }}">Validation Studio</a>
+            <a class="button button-secondary button-small"
+               href="{{ url_for('market_research') }}">Market Research</a>
+            <a class="button button-secondary button-small"
+               href="{{ url_for('financial_planner') }}">Financial Planner</a>
+            <a class="button button-secondary button-small"
+               href="{{ url_for('ai_mentor') }}">AI Startup Mentor</a>
+            <a class="button button-secondary button-small"
+               href="{{ url_for('reports_center') }}">Reports &amp; Export</a>
+            <a class="button button-small"
+               href="{{ url_for('analyze') }}">+ New idea</a>
+        </div>
+    </div>
+
+    {% if ideas %}
+        <div class="ideas-list" id="ideas">
+            {% for idea in ideas %}
+                <article class="idea-card">
+                    <a class="idea-card-main"
+                       href="{{ url_for('results', idea_id=idea.id) }}">
+                        <h3>{{ idea.name }}</h3>
+                        <p>{{ idea.description|truncate(180, true, '...') }}</p>
+
+                        <div class="idea-card-meta">
+                            <span class="muted-label">TARGET CUSTOMER</span>
+                            <span class="idea-date">
+                                {{ idea.target_customer }}
+                            </span>
+                        </div>
+
+                        <div class="idea-card-meta">
+                            <span class="idea-date">
+                                Created {{ idea.created_at.strftime('%d %b %Y') }}
+                            </span>
+                        </div>
+                        {% set evidence_summary = evidence_summaries[idea.id] %}
+                        <div class="idea-card-meta">
+                            <span class="muted-label">EVIDENCE LOOP</span>
+                            <span class="idea-date">
+                                {{ evidence_summary.metrics.untested }} unresolved assumptions ·
+                                {{ evidence_summary.metrics.planned_experiments }} planned ·
+                                {{ evidence_summary.metrics.evidence_records }} evidence records
+                            </span>
+                        </div>
+                        <p class="dashboard-next-action">
+                            <strong>Next:</strong> {{ evidence_summary.recommendation.title }}
+                            — {{ evidence_summary.recommendation.detail }}
+                        </p>
+                    </a>
+
+                    <div class="idea-card-action">
+                        <a href="{{ url_for('results', idea_id=idea.id) }}">View assessment →</a>
+                        <a href="{{ url_for('evidence_loop', idea_id=idea.id) }}">Open Evidence-to-Action Loop →</a>
+                        <a href="{{ url_for('competitor_intelligence', idea_id=idea.id) }}">
+                            Competitor Intelligence
+                            ({{ idea.competitor_records|length }})
+                        </a>
+                        <a href="{{ url_for('market_research', idea_id=idea.id) }}">
+                            Market Research
+                            ({{ idea.market_personas|length }} profiles)
+                        </a>
+                        <a href="{{ url_for('financial_planner', idea_id=idea.id) }}">
+                            Business Model &amp; Financial Planner
+                            {% if idea.financial_plan %} · saved{% endif %}
+                        </a>
+                        <a href="{{ url_for('ai_mentor', idea_id=idea.id) }}">
+                            Ask AI Startup Mentor
+                        </a>
+                        <a href="{{ url_for('reports_center', idea_id=idea.id) }}">
+                            Reports &amp; Export Center
+                        </a>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <div class="empty-icon" aria-hidden="true">✦</div>
+            <h3>Your first idea starts here.</h3>
+            <p>
+                You haven't analyzed any startup ideas yet. Add your first
+                idea to identify strengths, uncover gaps, and discover
+                practical ways to validate it.
+            </p>
+            <a class="button" href="{{ url_for('analyze') }}">
+                Analyze your first idea →
+            </a>
+        </div>
+    {% endif %}
+
+    <aside class="dashboard-tip">
+        <span aria-hidden="true">💡</span>
+        <div>
+            <h3>Founder tip: collect evidence, not just opinions.</h3>
+            <p>
+                Talk to potential customers, observe their current
+                behaviour, and test your assumptions before investing
+                heavily in a solution.
+            </p>
+        </div>
+    </aside>
+</section>
+{% endblock %}

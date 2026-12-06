@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block title %}AI Startup Mentor | StartupCompass AI{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/mentor.css') }}">
+{% endblock %}
+
+{% block page_js %}
+<script src="{{ url_for('static', filename='js/mentor.js') }}" defer></script>
+{% endblock %}
+
+{% block content %}
+<section class="mentor-page">
+    <header class="mentor-header">
+        <div>
+            <span class="eyebrow">STARTUPCOMPASS GUIDE</span>
+            <h1>AI Startup <span class="gradient-text">Mentor.</span></h1>
+            <p>Work through customer, validation, competitor, market, and financial questions with guidance grounded in one saved idea at a time.</p>
+        </div>
+        <aside class="mentor-status {% if provider.configured %}status-configured{% else %}status-local{% endif %}" role="status">
+            <strong>{% if provider.configured %}Provider configured{% else %}Local guidance mode{% endif %}</strong>
+            <p>{{ provider.message }}</p>
+            {% if not provider.configured %}<p>AI chat will remain unavailable until an API key and supported provider are configured. You can still use rule-based local guidance.</p>{% endif %}
+        </aside>
+    </header>
+
+    <div class="mentor-privacy-note">
+        <strong>Context and privacy:</strong>
+        Only the selected idea's limited saved assessment, validation, competitor, market, and financial summaries are sent with an AI request. Messages are stored locally in this app's SQLite database. This project currently has no login system, so anyone who can access this local app can access its saved records. Do not enter sensitive personal information.
+    </div>
+
+    <section class="mentor-layout">
+        <aside class="mentor-sidebar" aria-label="Mentor conversations">
+            <form class="idea-picker" method="get" action="{{ url_for('ai_mentor') }}">
+                <label for="mentor-idea">Use saved idea context</label>
+                <select id="mentor-idea" name="idea_id">
+                    <option value="">No idea selected</option>
+                    {% for saved_idea in ideas %}
+                    <option value="{{ saved_idea.id }}" {% if idea and idea.id == saved_idea.id %}selected{% endif %}>{{ saved_idea.name }}</option>
+                    {% endfor %}
+                </select>
+                <button class="button button-secondary button-small" type="submit">Choose idea</button>
+            </form>
+
+            <form method="post" action="{{ url_for('ai_mentor', idea_id=idea.id if idea else none) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                {% if idea %}<input type="hidden" name="idea_id" value="{{ idea.id }}">{% endif %}
+                <button class="button new-conversation" type="submit">+ New conversation</button>
+            </form>
+
+            <h2>Recent conversations</h2>
+            {% if conversations %}
+            <ul class="conversation-list">
+                {% for item in conversations %}
+                <li class="{% if conversation and conversation.id == item.id %}conversation-active{% endif %}">
+                    <a href="{{ url_for('ai_mentor', idea_id=idea.id if idea else none, conversation_id=item.id) }}">
+                        <span>{{ item.title }}</span>
+                        <small>{{ item.updated_at.strftime('%d %b %Y · %H:%M') }}</small>
+                    </a>
+                    <form method="post" action="{{ url_for('delete_mentor_conversation', conversation_id=item.id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button class="delete-conversation" type="submit" aria-label="Delete conversation: {{ item.title }}">Delete</button>
+                    </form>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p class="sidebar-empty">No conversations yet. Start one to save your discussion.</p>
+            {% endif %}
+        </aside>
+
+        <section class="mentor-chat" aria-label="Startup mentor chat">
+            {% if conversation %}
+            <header class="chat-heading">
+                <div>
+                    <span class="eyebrow">{% if idea %}IDEA-SCOPED CHAT{% else %}GENERAL CHAT{% endif %}</span>
+                    <h2>{{ conversation.title }}</h2>
+                    <p>{% if idea %}Context: {{ idea.name }}{% else %}No saved idea context selected{% endif %}</p>
+                </div>
+                <span class="chat-mode-tag">{% if provider.configured %}OpenAI on send{% else %}Local fallback{% endif %}</span>
+            </header>
+            <div class="chat-error" id="chatError" role="alert" aria-live="assertive" hidden></div>
+            <div class="message-list" id="messageList" aria-live="polite" aria-relevant="additions text">
+                {% if messages %}
+                    {% for message in messages %}
+                    <article class="chat-message message-{{ message.role }}" data-message-id="{{ message.id }}">
+                        <header>
+                            <strong>{% if message.role == 'assistant' %}Mentor{% else %}You{% endif %}</strong>
+                            {% if message.role == 'assistant' %}
+                                {% if message.source == 'ai' %}<span class="message-source source-ai">AI-generated</span>
+                                {% else %}<span class="message-source source-local">Local guidance — not AI</span>{% endif %}
+                                <button type="button" class="copy-answer" aria-label="Copy mentor response">Copy</button>
+                            {% endif %}
+                            <time>{{ message.created_at.strftime('%d %b %Y, %H:%M') }}</time>
+                        </header>
+                        <p class="message-content">{{ message.content }}</p>
+                    </article>
+                    {% endfor %}
+                {% else %}
+                    <div class="chat-welcome">
+                        <span class="welcome-icon" aria-hidden="true">✦</span>
+                        <h3>What would you like to work through?</h3>
+                        <p>Ask one focused question. The mentor will distinguish saved project details from assumptions and suggestions.</p>
+                        {% if idea %}<p class="welcome-context"><strong>Selected idea:</strong> {{ idea.name }} — {{ idea.target_customer }}</p>{% endif %}
+                    </div>
+                {% endif %}
+            </div>
+            <form class="message-composer" id="messageForm"
+                  data-endpoint="{{ url_for('ai_mentor_message', conversation_id=conversation.id) }}">
+                <label for="mentor-message">Your question</label>
+                <textarea id="mentor-message" name="message" maxlength="2000" rows="3" required
+                          placeholder="Example: What is the smallest experiment to test whether my target customers have this problem?"></textarea>
+                <div class="composer-footer">
+                    <span><span id="characterCount">0</span>/2000 · Avoid sharing sensitive personal information.</span>
+                    <button class="button" id="sendMessage" type="submit">Send message</button>
+                </div>
+                <p class="loading-indicator" id="loadingIndicator" role="status" aria-live="polite" hidden>Preparing guidance…</p>
+            </form>
+            {% else %}
+            <div class="chat-welcome no-conversation">
+                <span class="welcome-icon" aria-hidden="true">✦</span>
+                <h2>Start a saved conversation</h2>
+                <p>Select a saved idea above to include its relevant project context, then choose <strong>New conversation</strong>. Or start a general conversation without idea context.</p>
+                {% if not ideas %}<a class="button" href="{{ url_for('analyze') }}">Create a startup idea</a>{% endif %}
+            </div>
+            {% endif %}
+        </section>
+    </section>
+
+    <footer class="mentor-disclaimer">
+        <strong>Use judgment:</strong> AI answers can be incomplete or wrong. Verify important claims with customers and primary sources. Financial, legal, or investment topics are educational only and are not professional advice.
+    </footer>
+</section>
+{% endblock %}

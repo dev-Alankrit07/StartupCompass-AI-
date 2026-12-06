@@ -1,0 +1,118 @@
+.reports-page {
+    width: min(1120px, 92%);
+    margin: 0 auto;
+    padding: 56px 0 30px;
+}
+
+.reports-header {
+    max-width: 760px;
+    margin-bottom: 28px;
+}
+
+.reports-header h1 {
+    margin: 10px 0;
+    font-size: clamp(30px, 5vw, 43px);
+    line-height: 1.2;
+    letter-spacing: -1.2px;
+}
+
+.reports-header p,
+.report-preview-header p,
+.report-live-note {
+    color: var(--muted);
+    line-height: 1.7;
+}
+
+.report-selector {
+    display: grid;
+    grid-template-columns: minmax(220px, 1fr) minmax(220px, 1fr) auto;
+    align-items: end;
+    gap: 16px;
+    padding: 22px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: white;
+    box-shadow: var(--shadow);
+}
+
+.report-fields {
+    display: grid;
+    gap: 7px;
+}
+
+.report-fields label {
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.report-fields select {
+    min-height: 46px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: white;
+    color: var(--text);
+}
+
+.report-preview {
+    margin-top: 32px;
+}
+
+.report-preview-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 16px;
+}
+
+.report-preview-header h2 {
+    margin: 5px 0;
+    font-size: 22px;
+}
+
+.report-preview-header p {
+    margin: 0;
+    font-size: 13px;
+}
+
+.report-export-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.report-frame {
+    display: block;
+    width: 100%;
+    min-height: 1050px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: white;
+}
+
+.report-live-note {
+    margin: 12px 0;
+    font-size: 12px;
+}
+
+.report-empty {
+    margin-top: 24px;
+    padding: 45px 24px;
+    border: 1px dashed var(--border);
+    border-radius: var(--radius);
+    background: white;
+    text-align: center;
+}
+
+.report-empty h2 { margin-top: 0; }
+.report-empty p { color: var(--muted); }
+
+@media (max-width: 760px) {
+    .reports-page { padding-top: 38px; }
+    .report-selector { grid-template-columns: 1fr; }
+    .report-preview-header { align-items: flex-start; flex-direction: column; }
+    .report-export-actions { justify-content: flex-start; }
+    .report-frame { min-height: 800px; }
+}

@@ -1,0 +1,230 @@
+{% extends "base.html" %}
+
+{% block title %}Business Model &amp; Financial Planner | StartupCompass AI{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/financial_planner.css') }}">
+{% endblock %}
+
+{% block page_js %}
+<script src="{{ url_for('static', filename='js/financial_planner.js') }}" defer></script>
+{% endblock %}
+
+{% block content %}
+<section class="finance-page">
+    <header class="finance-hero">
+        <div>
+            <span class="eyebrow">BUSINESS MODEL &amp; FINANCIAL PLANNER</span>
+            <h1>Make the assumptions<br><span class="gradient-text">behind the numbers visible.</span></h1>
+            <p>Explore pricing, expenses, cash flow, and break-even using your own estimates. No forecast is a promise of revenue or success.</p>
+        </div>
+        <aside class="finance-integrity">
+            <strong>Estimates, not guarantees</strong>
+            <p>All results are deterministic calculations from inputs you provide. They are not market benchmarks, financial advice, or predictions.</p>
+        </aside>
+    </header>
+
+    {% if not idea %}
+    <section class="finance-empty">
+        <h2>Save a startup idea first</h2>
+        <p>Financial plans and expenses are associated with a saved idea.</p>
+        <a class="button" href="{{ url_for('analyze') }}">Analyze an idea →</a>
+    </section>
+    {% else %}
+    <section class="finance-idea">
+        <div><span class="eyebrow">CURRENT STARTUP IDEA</span><h2>{{ idea.name }}</h2><p>{{ idea.target_customer }}</p></div>
+        <nav class="finance-context-links" aria-label="Related workspaces">
+            <a class="button button-secondary button-small" href="{{ url_for('results', idea_id=idea.id) }}">Assessment</a>
+            <a class="button button-secondary button-small" href="{{ url_for('market_research', idea_id=idea.id) }}">Market Research</a>
+        </nav>
+    </section>
+
+    {% if warnings %}
+    <div class="finance-warning" role="status">
+        <strong>Review financial inputs</strong>
+        <ul>{% for warning in warnings %}<li>{{ warning }}</li>{% endfor %}</ul>
+    </div>
+    {% endif %}
+
+    <section class="finance-section" aria-labelledby="model-title">
+        <header class="finance-section-heading">
+            <div><span class="eyebrow">BUSINESS MODEL CANVAS</span><h2 id="model-title">Business model builder</h2><p>Describe how the idea creates value and how it might reach customers and generate revenue.</p></div>
+        </header>
+        <form class="finance-surface finance-form" method="post" action="{{ url_for('financial_planner', idea_id=idea.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="action" value="save_business_model">
+            <div class="finance-fields">
+                {% set model_fields = [
+                    ('value_proposition', 'Value proposition', 'What useful outcome does this idea aim to provide?', 3000, true),
+                    ('target_customer', 'Target customer', 'Who is expected to use or pay for it?', 2000, true),
+                    ('customer_problem', 'Customer problem', 'What problem is addressed?', 2000, false),
+                    ('sales_channels', 'Sales channels', 'How might customers discover or purchase it?', 2000, false),
+                    ('acquisition_approach', 'Customer acquisition approach', 'How might you reach initial customers? Treat this as a testable plan.', 2000, false),
+                    ('key_activities', 'Key activities', 'What work must the business perform?', 2000, false),
+                    ('key_resources', 'Key resources', 'What skills, tools, or assets may be needed?', 2000, false),
+                    ('key_partners', 'Key partners', 'Which external organizations or suppliers may be important?', 2000, false),
+                    ('main_cost_drivers', 'Main cost drivers', 'What activities or resources may drive costs?', 2000, false)
+                ] %}
+                {% for field, label, hint, limit, required in model_fields %}
+                <div class="finance-field {% if field in ['value_proposition', 'target_customer', 'customer_problem', 'main_cost_drivers'] %}wide-field{% endif %}">
+                    <label for="model-{{ field }}">{{ label }}{% if required %} <span aria-hidden="true">*</span>{% endif %}</label>
+                    <textarea id="model-{{ field }}" name="{{ field }}" maxlength="{{ limit }}" {% if required %}required{% endif %}
+                              placeholder="{{ hint }}">{{ values.get(field, '') }}</textarea>
+                    <small>{{ hint }}</small>
+                </div>
+                {% endfor %}
+                <div class="finance-field">
+                    <label for="revenue-model">Revenue model</label>
+                    <select id="revenue-model" name="revenue_model" required>
+                        {% for option in ['One-time sales', 'Subscription', 'Commission', 'Freemium', 'Service-based revenue', 'Advertising', 'Other'] %}
+                        <option value="{{ option }}" {% if values.get('revenue_model') == option %}selected{% endif %}>{{ option }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <button class="button" type="submit">Save business model</button>
+        </form>
+    </section>
+
+    <section class="finance-section" aria-labelledby="pricing-title">
+        <header class="finance-section-heading"><div><span class="eyebrow">PRICING ASSUMPTIONS</span><h2 id="pricing-title">Pricing planner</h2><p>Gross revenue is before discounts; revenue after discount is not profit. Contribution subtracts the variable costs entered here but not fixed operating costs.</p></div></header>
+        <form class="finance-surface finance-form" method="post" action="{{ url_for('financial_planner', idea_id=idea.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="action" value="save_pricing">
+            <div class="finance-fields">
+                <div class="finance-field"><label for="price-product">Product or service name</label><input id="price-product" name="product_name" maxlength="150" required value="{{ values.get('product_name', '') }}" placeholder="e.g. Team plan"></div>
+                <div class="finance-field"><label for="price-model">Pricing model</label><select id="price-model" name="pricing_model" required>{% for option in ['One-time sales', 'Subscription', 'Commission', 'Freemium', 'Service-based revenue', 'Advertising', 'Other'] %}<option value="{{ option }}" {% if values.get('pricing_model') == option %}selected{% endif %}>{{ option }}</option>{% endfor %}</select></div>
+                <div class="finance-field"><label for="price-currency">Currency</label><select id="price-currency" name="pricing_currency" required>{% for code in ['USD', 'INR', 'GBP', 'EUR', 'CAD', 'AUD'] %}<option value="{{ code }}" {% if values.get('pricing_currency', 'USD') == code %}selected{% endif %}>{{ code }}</option>{% endfor %}</select></div>
+                <div class="finance-field"><label for="price-frequency">Billing frequency</label><select id="price-frequency" name="billing_frequency" required>{% for option in ['One-time', 'Monthly', 'Annual'] %}<option value="{{ option }}" {% if values.get('billing_frequency', 'Monthly') == option %}selected{% endif %}>{{ option }}</option>{% endfor %}</select></div>
+                <div class="finance-field"><label for="proposed-price">Proposed price per purchase</label><input id="proposed-price" name="proposed_price" type="number" min="0" step="any" required value="{{ values.get('proposed_price', '') }}" placeholder="e.g. 20"></div>
+                <div class="finance-field"><label for="expected-customers">Expected customers (estimate)</label><input id="expected-customers" name="expected_customers" type="number" min="0" step="1" required value="{{ values.get('expected_customers', '') }}" placeholder="e.g. 50"></div>
+                <div class="finance-field"><label for="purchases-each">Expected purchases per customer in the selected period</label><input id="purchases-each" name="purchases_per_customer" type="number" min="0" step="any" required value="{{ values.get('purchases_per_customer', '') }}" placeholder="e.g. 1"></div>
+                <div class="finance-field"><label for="discount-percent">Optional discount (%)</label><input id="discount-percent" name="discount_percent" type="number" min="0" max="100" step="any" required value="{{ values.get('discount_percent', '') }}" placeholder="e.g. 10"></div>
+                <div class="finance-field"><label for="pricing-variable-cost">Variable cost per sale</label><input id="pricing-variable-cost" name="pricing_variable_cost" type="number" min="0" step="any" required value="{{ values.get('pricing_variable_cost', '') }}" placeholder="e.g. 4"></div>
+            </div>
+            <button class="button" type="submit">Calculate and save pricing assumptions</button>
+        </form>
+
+        {% if pricing %}
+        <div class="finance-metrics pricing-metrics" aria-live="polite">
+            <article class="finance-surface metric-card"><span>Gross revenue · {{ values.get('billing_frequency', 'selected period') }}</span><strong>{{ values.get('pricing_currency', 'USD') }} {{ '{:,.2f}'.format(pricing.gross_revenue) }}</strong><small>Price × expected customers × purchases, before discount.</small></article>
+            <article class="finance-surface metric-card"><span>Revenue after discount</span><strong>{{ values.get('pricing_currency', 'USD') }} {{ '{:,.2f}'.format(pricing.revenue_after_discount) }}</strong><small>Estimated revenue; not profit.</small></article>
+            <article class="finance-surface metric-card"><span>Contribution after variable costs</span><strong>{{ values.get('pricing_currency', 'USD') }} {{ '{:,.2f}'.format(pricing.contribution) }}</strong><small>Does not subtract fixed costs, taxes, or other expenses.</small></article>
+            <article class="finance-surface metric-card"><span>Contribution margin</span><strong>{{ pricing.contribution_margin }}%</strong><small>Contribution ÷ revenue after discount.</small></article>
+        </div>
+        {% endif %}
+    </section>
+
+    <section class="finance-section" aria-labelledby="expense-title">
+        <header class="finance-section-heading"><div><span class="eyebrow">COST ASSUMPTIONS</span><h2 id="expense-title">{{ 'Edit expense' if editing_expense else 'Startup expense tracker' }}</h2><p>Enter your own estimated amounts. Annual costs are converted to monthly equivalents for this summary; one-time costs are shown separately.</p></div></header>
+        <form class="finance-surface finance-form" method="post" action="{{ url_for('financial_planner', idea_id=idea.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="action" value="save_expense">
+            {% if editing_expense %}<input type="hidden" name="expense_id" value="{{ editing_expense.id }}">{% endif %}
+            <div class="finance-fields">
+                <div class="finance-field"><label for="expense-name">Expense name</label><input id="expense-name" name="name" maxlength="150" required value="{{ values.get('expense_name', editing_expense.name if editing_expense else '') }}" placeholder="e.g. Web hosting"></div>
+                <div class="finance-field"><label for="expense-category">Category</label><select id="expense-category" name="category" required>{% for option in ['Development', 'Hosting and software', 'Marketing', 'Salaries or contractors', 'Equipment', 'Rent and utilities', 'Payment processing', 'Legal and administration', 'Other'] %}<option value="{{ option }}" {% if values.get('expense_category', editing_expense.category if editing_expense else '') == option %}selected{% endif %}>{{ option }}</option>{% endfor %}</select></div>
+                <div class="finance-field"><label for="expense-currency">Currency</label><select id="expense-currency" name="currency" required>{% for code in ['USD', 'INR', 'GBP', 'EUR', 'CAD', 'AUD'] %}<option value="{{ code }}" {% if values.get('expense_currency', editing_expense.currency if editing_expense else 'USD') == code %}selected{% endif %}>{{ code }}</option>{% endfor %}</select></div>
+                <div class="finance-field"><label for="expense-amount">Amount</label><input id="expense-amount" name="amount" type="number" min="0" step="any" required value="{{ values.get('expense_amount', editing_expense.amount if editing_expense else '') }}" placeholder="e.g. 25"></div>
+                <div class="finance-field"><label for="expense-frequency">Frequency</label><select id="expense-frequency" name="frequency" required>{% for option in ['One-time', 'Monthly', 'Annual'] %}<option value="{{ option }}" {% if values.get('expense_frequency', editing_expense.frequency if editing_expense else 'Monthly') == option %}selected{% endif %}>{{ option }}</option>{% endfor %}</select></div>
+                <div class="finance-field wide-field"><label for="expense-notes">Notes</label><textarea id="expense-notes" name="notes" maxlength="2000" placeholder="Optional scope, quote source, or assumption">{{ values.get('expense_notes', editing_expense.notes if editing_expense else '') }}</textarea></div>
+            </div>
+            <div class="finance-actions"><button class="button" type="submit">{{ 'Save expense changes' if editing_expense else 'Add expense' }}</button>{% if editing_expense %}<a class="button button-secondary" href="{{ url_for('financial_planner', idea_id=idea.id) }}">Cancel edit</a>{% endif %}</div>
+        </form>
+        {% if expense_totals %}
+        <div class="expense-summary finance-surface">
+            {% for totals in expense_totals %}
+            <div class="expense-currency-summary"><strong>{{ totals.currency }}</strong><span>Recurring monthly equivalent</span><b>{{ '{:,.2f}'.format(totals.monthly) }}</b><span>Annual recurring equivalent</span><b>{{ '{:,.2f}'.format(totals.annual) }}</b><span>One-time expenses</span><b>{{ '{:,.2f}'.format(totals.one_time) }}</b></div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        <p class="finance-note">Tracked expenses are summarized by currency. Projection fixed costs and initial startup costs below are explicit inputs and are not automatically added to these totals; avoid double-counting when you enter them.</p>
+        {% if expenses %}
+        <div class="table-scroll" tabindex="0" aria-label="Scrollable saved expense table">
+            <table class="finance-table">
+                <thead><tr><th>Name</th><th>Category</th><th>Amount</th><th>Frequency</th><th>Notes</th><th>Actions</th></tr></thead>
+                <tbody>
+                    {% for expense in expenses %}
+                    <tr><td>{{ expense.name }}</td><td>{{ expense.category }}</td><td>{{ expense.currency }} {{ expense.amount }}</td><td>{{ expense.frequency }}</td><td>{{ expense.notes or '—' }}</td><td><div class="finance-actions"><a class="button button-secondary button-small" href="{{ url_for('financial_planner', idea_id=idea.id, edit_expense=expense.id) }}">Edit</a><button class="button button-danger button-small delete-expense" type="submit" form="delete-expense-{{ expense.id }}">Delete</button></div></td></tr>
+                    <form id="delete-expense-{{ expense.id }}" class="hidden-form" method="post" action="{{ url_for('financial_planner', idea_id=idea.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="delete_expense"><input type="hidden" name="expense_id" value="{{ expense.id }}"></form>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}<div class="finance-empty compact-empty"><h3>No expenses recorded</h3><p>Add estimated costs to make them easier to review later.</p></div>{% endif %}
+    </section>
+
+    <section class="finance-section" aria-labelledby="projection-title">
+        <header class="finance-section-heading"><div><span class="eyebrow">MONTHLY SCENARIO</span><h2 id="projection-title">Revenue and cash-flow projection</h2><p>Customer counts are whole units; lost customers are rounded to the nearest whole customer. Monthly revenue equals ending customers × average revenue per customer.</p></div></header>
+        <form class="finance-surface finance-form" method="post" action="{{ url_for('financial_planner', idea_id=idea.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="action" value="save_projection">
+            <div class="finance-fields">
+                <div class="finance-field"><label for="projection-currency">Currency</label><select id="projection-currency" name="projection_currency" required>{% for code in ['USD', 'INR', 'GBP', 'EUR', 'CAD', 'AUD'] %}<option value="{{ code }}" {% if values.get('projection_currency', 'USD') == code %}selected{% endif %}>{{ code }}</option>{% endfor %}</select></div>
+                <div class="finance-field"><label for="projection-months">Projection duration</label><select id="projection-months" name="projection_months" required>{% for count in range(1, 13) %}<option value="{{ count }}" {% if values.get('projection_months', 12)|int == count %}selected{% endif %}>{{ count }} months</option>{% endfor %}</select></div>
+                {% for field, label, placeholder in [
+                    ('starting_customers', 'Starting customers', 'e.g. 10'),
+                    ('new_customers_per_month', 'New customers per month', 'e.g. 5'),
+                    ('monthly_churn_percent', 'Monthly churn rate (%)', 'e.g. 4'),
+                    ('average_revenue_per_customer', 'Average revenue per customer / month', 'e.g. 20'),
+                    ('variable_cost_per_customer', 'Variable cost per customer / month', 'e.g. 3'),
+                    ('monthly_fixed_costs', 'Monthly fixed costs', 'e.g. 400'),
+                    ('initial_startup_costs', 'Initial startup costs in month 1', 'e.g. 1000'),
+                    ('starting_cash', 'Starting cash before month 1', 'e.g. 5000')
+                ] %}
+                <div class="finance-field"><label for="projection-{{ field }}">{{ label }}</label><input id="projection-{{ field }}" name="{{ field }}" type="number" min="0" {% if field in ['starting_customers', 'new_customers_per_month'] %}step="1"{% else %}step="any"{% endif %} required value="{{ values.get(field, '') }}" placeholder="{{ placeholder }}"></div>
+                {% endfor %}
+            </div>
+            <p class="finance-note">Monthly net result = revenue − variable costs − fixed costs − initial costs (month 1 only). Cumulative cash = starting cash + cumulative net results. This is a simplified scenario and excludes taxes, financing, timing differences, and other unentered items.</p>
+            <button class="button" type="submit">Save assumptions and calculate projection</button>
+        </form>
+
+        {% if projection %}
+        {% set first_month = projection[0] %}
+        {% set monthly_result = first_month.revenue - first_month.variable_costs - first_month.fixed_costs %}
+        {% set projection_break_even_month = namespace(value=none) %}
+        {% for row in projection %}
+            {% if projection_break_even_month.value is none and row.revenue - row.variable_costs - row.fixed_costs >= 0 %}
+                {% set projection_break_even_month.value = row.month %}
+            {% endif %}
+        {% endfor %}
+        <div class="finance-metrics overview-metrics">
+            <article class="finance-surface metric-card"><span>Estimated monthly revenue (month 1)</span><strong>{{ values.get('projection_currency', 'USD') }} {{ '{:,.2f}'.format(first_month.revenue) }}</strong><small>Ending customers × average revenue per customer.</small></article>
+            <article class="finance-surface metric-card"><span>Monthly operating costs (month 1)</span><strong>{{ values.get('projection_currency', 'USD') }} {{ '{:,.2f}'.format(first_month.variable_costs + first_month.fixed_costs) }}</strong><small>Variable costs plus entered fixed costs.</small></article>
+            <article class="finance-surface metric-card"><span>Monthly operating result (month 1)</span><strong>{{ values.get('projection_currency', 'USD') }} {{ '{:,.2f}'.format(monthly_result) }}</strong><small>Before initial startup costs.</small></article>
+            <article class="finance-surface metric-card"><span>Contribution margin (month 1)</span><strong>{% if first_month.revenue > 0 %}{{ '{:.2f}'.format((first_month.revenue - first_month.variable_costs) / first_month.revenue * 100) }}%{% else %}0.00%{% endif %}</strong><small>(Revenue − variable costs) ÷ revenue.</small></article>
+        </div>
+        <div class="finance-surface projection-wrap">
+            <div class="projection-heading"><h3>Month-by-month estimates</h3><button class="button button-secondary button-small" type="button" id="printFinancials">Print financial summary</button></div>
+            {% if projection_break_even_month.value is not none %}<p class="break-even-hint">Under this scenario, monthly operating break-even is first reached in month {{ projection_break_even_month.value }} (revenue covers variable and fixed costs; this excludes initial startup costs).</p>{% else %}<p class="break-even-hint">Monthly operating break-even is not reached within this projection under the entered assumptions.</p>{% endif %}
+            <div class="table-scroll" tabindex="0" aria-label="Scrollable monthly projection table">
+                <table class="finance-table projection-table">
+                    <thead><tr><th>Month</th><th>Beginning customers</th><th>New</th><th>Lost</th><th>Ending</th><th>Revenue</th><th>Variable costs</th><th>Fixed costs</th><th>Initial expenses</th><th>Net result</th><th>Cumulative cash</th></tr></thead>
+                    <tbody>{% for row in projection %}<tr><th scope="row">{{ row.month }}</th><td>{{ row.beginning_customers }}</td><td>{{ row.new_customers }}</td><td>{{ row.lost_customers }}</td><td>{{ row.ending_customers }}</td><td>{{ values.get('projection_currency', 'USD') }} {{ '{:,.2f}'.format(row.revenue) }}</td><td>{{ values.get('projection_currency', 'USD') }} {{ '{:,.2f}'.format(row.variable_costs) }}</td><td>{{ values.get('projection_currency', 'USD') }} {{ '{:,.2f}'.format(row.fixed_costs) }}</td><td>{{ values.get('projection_currency', 'USD') }} {{ '{:,.2f}'.format(row.initial_expenses) }}</td><td>{{ values.get('projection_currency', 'USD') }} {{ '{:,.2f}'.format(row.net_result) }}</td><td>{{ values.get('projection_currency', 'USD') }} {{ '{:,.2f}'.format(row.cumulative_cash) }}</td></tr>{% endfor %}</tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+    </section>
+
+    <section class="finance-section break-even-section" aria-labelledby="breakeven-title">
+        <header class="finance-section-heading"><div><span class="eyebrow">UNIT ECONOMICS</span><h2 id="breakeven-title">Break-even calculator</h2><p>Uses proposed price, variable cost per unit, and monthly fixed costs from your saved assumptions. Annual billing price and variable cost are converted to monthly equivalents; discounts and taxes are excluded.</p></div></header>
+        {% if break_even %}
+        <div class="finance-metrics">
+            <article class="finance-surface metric-card"><span>Contribution per unit</span><strong>{{ values.get('pricing_currency', 'USD') }} {{ '{:,.2f}'.format(break_even.contribution_per_unit) }}</strong><small>Selling price − variable cost per unit.</small></article>
+            <article class="finance-surface metric-card"><span>Contribution margin</span><strong>{{ break_even.contribution_margin }}%</strong><small>Contribution per unit ÷ selling price.</small></article>
+            {% if break_even.achievable %}
+            <article class="finance-surface metric-card"><span>Monthly break-even sales volume</span><strong>{{ break_even.break_even_units }} units / month</strong><small>Monthly fixed costs ÷ contribution per unit, rounded up.</small></article>
+            <article class="finance-surface metric-card"><span>Break-even revenue</span><strong>{{ values.get('pricing_currency', 'USD') }} {{ '{:,.2f}'.format(break_even.break_even_revenue) }}</strong><small>Whole break-even units × selling price.</small></article>
+            {% else %}
+            <article class="finance-surface metric-card metric-warning"><span>Break-even status</span><strong>Not achievable</strong><small>Contribution per unit is zero or negative. Review price and variable cost assumptions.</small></article>
+            {% endif %}
+        </div>
+        {% if projection %}<p class="finance-note">Projection-based timing: {% if projection_break_even_month.value is not none %}monthly operating break-even is estimated in month {{ projection_break_even_month.value }}; this is not recovery of all initial investment.{% else %}not reached within the selected projection period.{% endif %}</p>{% else %}<p class="finance-note">Save projection assumptions to estimate when monthly revenue may cover variable and fixed costs.</p>{% endif %}
+        {% else %}
+        <div class="finance-empty compact-empty"><p>Save proposed price, variable cost, and monthly fixed-cost assumptions to calculate break-even.</p></div>
+        {% endif %}
+    </section>
+    {% endif %}
+</section>
+{% endblock %}

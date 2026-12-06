@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}Reports &amp; Export Center | StartupCompass AI{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/reports.css') }}">
+{% endblock %}
+
+{% block page_js %}
+<script src="{{ url_for('static', filename='js/reports.js') }}" defer></script>
+{% endblock %}
+
+{% block content %}
+<section class="reports-page">
+    <header class="reports-header">
+        <span class="eyebrow">REPORTS &amp; EXPORT</span>
+        <h1>Turn saved work into a <span class="gradient-text">clear report.</span></h1>
+        <p>
+            Preview and export a live report assembled from the selected idea's
+            saved information. Missing sections are identified rather than filled
+            with invented data.
+        </p>
+    </header>
+
+    <form class="report-selector" method="get" action="{{ url_for('reports_center') }}">
+        <div class="report-fields">
+            <label for="idea_id">Startup idea</label>
+            <select id="idea_id" name="idea_id" required>
+                <option value="">Choose a saved idea</option>
+                {% for idea in ideas %}
+                <option value="{{ idea.id }}"
+                        {% if selected_idea and selected_idea.id == idea.id %}selected{% endif %}>
+                    {{ idea.name }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="report-fields">
+            <label for="report_type">Report type</label>
+            <select id="report_type" name="report_type">
+                {% for key, title in report_types.items() %}
+                <option value="{{ key }}" {% if report_type == key %}selected{% endif %}>
+                    {{ title }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        <button class="button" type="submit">Preview report</button>
+    </form>
+
+    {% if not ideas %}
+    <div class="report-empty">
+        <h2>No saved startup ideas yet</h2>
+        <p>Analyze and save an idea before generating its reports.</p>
+        <a class="button" href="{{ url_for('analyze') }}">Analyze an idea</a>
+    </div>
+    {% elif selected_idea %}
+    <section class="report-preview" aria-labelledby="preview-heading">
+        <header class="report-preview-header">
+            <div>
+                <span class="eyebrow">LIVE PREVIEW</span>
+                <h2 id="preview-heading">{{ report_types[report_type] }}</h2>
+                <p>{{ selected_idea.name }} · Rebuilt from current saved data each time</p>
+            </div>
+            <div class="report-export-actions">
+                <button class="button button-secondary" type="button" id="printReport">
+                    Print
+                </button>
+                <a class="button button-secondary"
+                   href="{{ url_for('report_download_html', idea_id=selected_idea.id, report_type=report_type) }}">
+                    Download HTML
+                </a>
+                <a class="button"
+                   href="{{ url_for('report_download_pdf', idea_id=selected_idea.id, report_type=report_type) }}">
+                    Download PDF
+                </a>
+            </div>
+        </header>
+        <iframe
+            class="report-frame"
+            id="reportPreview"
+            title="Preview of {{ report_types[report_type] }} for {{ selected_idea.name }}"
+            src="{{ url_for('report_preview', idea_id=selected_idea.id, report_type=report_type) }}">
+        </iframe>
+        <p class="report-live-note">
+            Reports are live views, not saved snapshots. Reopening or exporting
+            them uses the latest data saved for this idea. No report files or
+            history are stored by the application.
+        </p>
+    </section>
+    {% endif %}
+</section>
+{% endblock %}
